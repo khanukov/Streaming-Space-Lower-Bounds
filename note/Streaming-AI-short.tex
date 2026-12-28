@@ -1,100 +1,81 @@
-% Build twice with XeLaTeX. No external bibliography or figures are required.
+% Build with pdfLaTeX, BibTeX and two further pdfLaTeX passes.
 \documentclass[11pt,a4paper]{article}
-\usepackage[top=25.5mm,bottom=25.5mm,left=28mm,right=28mm,headheight=15pt,headsep=8mm,footskip=13mm]{geometry}
-\usepackage{amsmath,amsthm,booktabs,array,enumitem,xcolor}
-\usepackage{fontspec,unicode-math}
-% File-based font loading works on TeX Live without a fontconfig index.
-\setmainfont{lmroman10-regular.otf}[Ligatures=TeX,BoldFont=lmroman10-bold.otf,
- ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
-\setsansfont{lmsans10-regular.otf}[Scale=MatchLowercase,BoldFont=lmsans10-bold.otf,
- ItalicFont=lmsans10-oblique.otf,BoldItalicFont=lmsans10-boldoblique.otf]
-\setmonofont{lmmono10-regular.otf}[Scale=MatchLowercase,ItalicFont=lmmono10-italic.otf,
- BoldFont=lmmonolt10-bold.otf]
-\setmathfont{latinmodern-math.otf}
-\usepackage{titlesec,fancyhdr}
-\definecolor{ink}{HTML}{123C54}
-\definecolor{teal}{HTML}{006B6E}
-\definecolor{quiet}{HTML}{485B6B}
-\definecolor{pale}{HTML}{EDF5F6}
-\usepackage[unicode,colorlinks,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
-\hypersetup{pdftitle={Streaming Space Lower Bounds for Algebraic Immunity},
- pdfauthor={Dmitry Khanukov},pdfsubject={Reed-Muller information sets, set disjointness and input-independent schedules},
- pdfkeywords={algebraic immunity, Reed-Muller codes, streaming, disjointness, branching programs}}
-\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
-\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.55em}{}
-\titlespacing*{\section}{0pt}{2pt}{9pt}
-\titlespacing*{\subsection}{0pt}{10pt}{3pt}
-\setlength\parindent{0pt}
-\setlength\parskip{4.3pt plus .6pt minus .4pt}
-\setlength\abovedisplayskip{6pt}
-\setlength\belowdisplayskip{6pt}
-\setlength\abovedisplayshortskip{3pt}
-\setlength\belowdisplayshortskip{4pt}
-\setlength\emergencystretch{1.3em}
-\setlist{leftmargin=1.55em,nosep,itemsep=3pt}
-\setlist[enumerate]{label=\textcolor{teal}{\bfseries\arabic*.}}
-\fancypagestyle{normal}{\fancyhf{}
-\fancyhead[L]{\sffamily\small\color{quiet}Streaming space lower bounds for algebraic immunity}
-\fancyhead[R]{\small\sffamily\color{quiet}D. Khanukov}
-\fancyfoot[L]{\footnotesize\sffamily\color{quiet}Research preprint\enspace /\enspace 27 December 2026}
-\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}
-\renewcommand\headrulewidth{.35pt}}
-\fancypagestyle{first}{\fancyhf{}\fancyfoot[L]{\footnotesize\sffamily\color{quiet}Computational complexity\enspace /\enspace Research preprint}
-\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage}\renewcommand\headrulewidth{0pt}}
-\pagestyle{normal}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[breaklinks,hidelinks,pdfauthor={Dmitry Khanukov},
+pdftitle={Streaming Space Lower Bounds for Algebraic Immunity}]{hyperref}
+\setlength{\emergencystretch}{2em}
 \raggedbottom
-\linespread{1.11}\selectfont
-\newtheoremstyle{result}{5pt}{4pt}{\itshape}{}{\color{ink}\bfseries}{.}{.45em}{}
-\theoremstyle{result}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
-\newcommand{\poly}{\operatorname{poly}}
-\newcommand{\lab}[1]{\textbf{\color{ink}#1.}\enspace}
-\newcommand{\src}[1]{\textmd{\texttt{#1}}}
-\newcommand{\cdoi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\lab}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
 \newcommand{\AI}{\operatorname{AI}}
 \newcommand{\RM}{\operatorname{RM}}
 \newcommand{\F}{\mathbb F_2}
 \newcommand{\E}{\mathbb E}
 \newcommand{\TV}{\operatorname{TV}}
-\newcommand{\supp}{\operatorname{supp}}
 \newcommand{\rk}{\operatorname{rank}}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\cX}{\mathcal X}
-\newcommand{\newe}{\clearpage}
-\newcommand{\refdoi}[1]{\href{https://doi.org/#1}{\mbox{\texttt{doi:#1}}}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\title{Streaming Space Lower Bounds\\for Algebraic Immunity}
+\author{Dmitry Khanukov}
+\date{27 December 2026}
 \begin{document}
-\thispagestyle{first}
-{\sffamily\bfseries\small\color{teal} RESEARCH NOTE\hfill 27 DECEMBER 2026}\par\vspace{4pt}
-{\color{teal}\hrule height .8pt}
-\vspace{12pt}
-{\fontsize{23pt}{27pt}\selectfont\bfseries\color{ink}Streaming Space Lower Bounds\\for Algebraic Immunity\par}
-\vspace{5pt}
-{\large Dmitry Khanukov}\par
-\vspace{6pt}
-\lab{Abstract}A stream supplies a binary label for each row of a known Reed--Muller evaluation matrix. We ask whether both label classes have full column rank. For a Boolean truth table on $n$ variables, this is the test $\AI(f)>d$ for algebraic immunity. If $1\le d<n/2$, a randomized algorithm with $S$ bits of state, worst-case error $\eps<1/2$ and $p$ passes over one input-independent order satisfies
-\[
- p(S+1)=\Omega\!\left(\frac{\gamma^2}{(1+\log(1/\gamma))^2}\binom nd\right),
- \qquad \gamma=1-2\eps.
-\]
-The order may itself be random. For odd $n$ at $d=(n-1)/2$, balanced tables alone require $\Omega_\eps(2^n/\sqrt n)$ bits in one pass. This holds even for detecting a rank defect of one.
+\maketitle
+\begin{abstract}
+A binary stream labels the rows of a fixed Reed--Muller evaluation matrix.
+We ask whether both label classes have full column rank, equivalently whether
+the algebraic immunity of an $n$-variable Boolean function exceeds $d$.
+For every fixed $d\ge 1$ and fixed error below one half, the one-pass space
+complexity is $\Theta_{d,\eps}(n^{d+1})$ bits. The order may have any distribution
+independent of the labels. The lower bound holds even for detecting
+a rank defect of one. We encode a matrix in each of many layers and change
+at most two labels to query a column parity. An entropy argument recovers
+the information cost of the rows already seen, even though their locations
+depend on their values.
 
-We encode set disjointness by local exchanges of evaluation rows. At the self-dual threshold four addresses per coordinate suffice to preserve balance and realize the exact intersection size as the nullity in both colors. We then average a communication bound over random colorings of contiguous chunks of the stream at several scales. The same proof applies to schedules with bounded read multiplicity.
+For $1\le d<n/2$, $p$ passes over one input-independent permutation require
+$p(S+1)=\Omega_\eps(\binom nd)$, where $S$ is the number of state bits.
+This gives $\Omega_\eps(2^n/\sqrt n)$ bits in one pass on balanced inputs at
+$n=2d+1$. We also prove bounds for bounded read multiplicity and show
+$p(S+1)=\Omega_\eps(n^2)$ for repeated permutations at $d=1$.
+\end{abstract}
 
-\section{Why a fixed matrix matters}
-Suppose a codeword is observed only on the positions marked zero. Can it be recovered uniquely from those positions? Now require the same guarantee for the positions marked one. These are two erasure recovery questions about a single partition. At code rate one half, success requires two complementary information sets, so even one lost dimension changes the answer.
+\section{Introduction}
+Suppose a codeword is observed only at positions marked zero. Can it be
+recovered uniquely? Require the same guarantee at positions marked one.
+For a Reed--Muller code these two erasure questions about a single partition
+give the algebraic immunity test~\cite{carlet}. Efficient offline algorithms
+are available~\cite{dt}. In the streaming version the algorithm may know
+the entire matrix and the order of its rows in advance. Each observation
+gives just one label.
 
-For Reed--Muller codes the partition is a Boolean function and the two recovery conditions have a familiar interpretation in terms of algebraic immunity~\cite{carlet}. Efficient offline algorithms are available~\cite{dt}. In a stream, each arrival gives only one bit. Every matrix entry and even the order of arrivals can be known in advance. A lower bound for arbitrary streamed matrices therefore leaves open how much of the label sequence must be remembered.
+There is a useful saving over storing an explicit row basis. A row can
+be reconstructed from its $n$-bit address. For fixed degree this observation
+gives the right answer, even if the streaming algorithm chooses its own
+distribution over read orders. Our lower bound first implements indexing
+when all the data precede the query. For a random order a requested row
+might arrive after the query is revealed. Instead we query a parity of a
+random subset of rows. The few labels specifying the query are unlikely to
+occur in a short prefix. Each matrix contributes many rows to that prefix
+in expectation. We charge the state for the conditional entropy of
+their unknown entries.
 
-Two obstacles arise. At rate one half, a reduction that changes the class sizes could reveal the answer to a counter. Our balanced construction preserves both sizes on every input pair. A second obstacle is that a random order can be correlated with the algorithm's coins. We use one hard input distribution independent of both, and only then analyze the sampled schedule.
+A different construction works up to the central degree, where the code
+has rate one half. Counting the labels could expose a rank defect on an
+unbalanced input. An exchange of four rows per index keeps both classes
+exactly balanced. We use this construction for repeated and bounded-read
+schedules.
 
-\lab{Keywords}Algebraic immunity, Reed--Muller codes, data streams, communication complexity.
-
-\newe
 \section{Model and results}\label{model}
-Write $N=2^n$, $\cX=\F^n$ and $K(n,d)=\sum_{j=0}^d\binom nj$. Identify a point of $\cX$ with its set of nonzero coordinates. Polynomials are multilinear representatives modulo $x_i^2=x_i$. All ranks and polynomial operations are over $\F$. Logarithms have base two unless indicated otherwise. We give the zero function degree $-\infty$. Put
+Write $N=2^n$, $\cX=\F^n$ and $K(n,d)=\sum_{j=0}^d\binom nj$. Identify a point of $\cX$ with its set of nonzero coordinates. Polynomials are multilinear representatives modulo $x_i^2=x_i$. All ranks and polynomial operations are over $\F$. Logarithms have base two unless indicated otherwise. Write $K=K(n,d)$. We give the zero function degree $-\infty$. Put
 \[
  \AI(f)=\min_{P\ne0}\{\,\deg P: Pf=0\ \text{or}\ P(1+f)=0\,\}.
 \]
@@ -103,6 +84,32 @@ A nonzero constant has degree zero. The decision problem accepts when $\AI(f)>d$
 \lab{Access}An algorithm may sample its entire address schedule from any distribution independent of $f$. It receives the addressed bits in sequence. The schedule, observation index, parameters and public randomness may be known for free. Its state between observations takes at most $2^S$ values. All information retained about previous observations must be in that state. Computation between observations is unrestricted. An early stopping state persists to the final observation and is included in this count. Equivalently, one can use a distribution over deterministic layered programs with fixed address schedules. Error on each table is measured over all randomness, including the schedule.
 
 \lab{Two parameters}The schedule repeats one word of addresses $r\ge1$ times. Within the word each address occurs at most $q\ge1$ times. Both parameters are integers. A repeated permutation has $(q,r)=(1,p)$. Any schedule reading each address at most $p$ times has $(q,r)=(p,1)$, even when the order changes between passes.
+
+\begin{theorem}[One pass at fixed degree]\label{one}
+Fix an integer $d\ge1$ and $0\le\eps<1/2$. For a single permutation
+sampled independently of the table, the space complexity of testing
+$\AI(f)>d$ with worst-case error at most $\eps$ is
+\[
+ \Theta_{d,\eps}(nK)=\Theta_{d,\eps}(n^{d+1})\quad(n\to\infty).
+\]
+The lower bound holds on the promise of two full ranks versus a
+one-dimensional kernel on the zero set, full rank on the one set and
+$\AI(f)=d$.
+\end{theorem}
+
+\begin{proof}[Upper bound]
+Keep at most $K$ addresses of independent rows per color. To test whether
+the incoming row is in the span, enumerate the subsets of the retained
+addresses using a $K$-bit counter. Compare the row to each subset sum one
+column at a time, recomputing entries by inclusion tests. This takes
+$O(n+K)$ additional bits and unrestricted time. Insert the address exactly
+when the row is independent. At the end, check both basis sizes.
+Alternatively, store all $N$ labels and enumerate coefficient vectors.
+Thus $O(\min\{nK,N\})$ bits suffice for all degrees in our range.
+\end{proof}
+
+The lower bound is proved in Section~\ref{random}. The next result
+concerns a larger range of degrees and schedules.
 
 \begin{theorem}\label{main}
 Let $1\le d<n/2$ and let $\gamma=1-2\eps>0$ for worst-case error $\eps\in[0,1/2)$. Put $J=\lceil\log(4/\gamma)\rceil$ and define
@@ -122,15 +129,183 @@ Then
 It suffices to distinguish $\AI(f)>d$ from $\AI(f)=d$ where the degree-$d$ nullities on the zero and one sets are $(1,0)$ for $n\ge2d+2$ and $(1,1)$ for $n=2d+1$. In the latter case both sides of the promise can be restricted to balanced tables.
 \end{theorem}
 
-\lab{Consequences}In both cases $m>\binom nd/8$. With fixed error and $p$ passes over the same permutation, $p(S+1)=\Omega_\eps(\binom nd)$. With at most $p$ reads in arbitrary order, $4^{tp}p^2(S+1)=\Omega_\eps(\binom nd)$. For fixed $d$ this gives $\Omega_{d,\eps}(n^d)$ bits in one pass. For $n=2d+1$, Stirling's formula gives $\Omega_\eps(N/\sqrt n)$. This last case recognizes maximum immunity since the smaller color has size at most $N/2<K(n,d+1)$.
+\lab{Consequences}In both cases $m>\binom nd/8$. With fixed error and $p$ passes over the same permutation, $p(S+1)=\Omega_\eps(\binom nd)$. With at most $p$ reads in arbitrary order, $4^{tp}p^2(S+1)=\Omega_\eps(\binom nd)$. Theorem~\ref{one} gains a factor of order $n$ for one pass at fixed degree. For $n=2d+1$, Stirling's formula gives $\Omega_\eps(N/\sqrt n)$. This last case recognizes maximum immunity since the smaller color has size at most $N/2<K(n,d+1)$.
 
-\newe
-\section{Two disjointness encodings}\label{enc}
-Let $E$ have rows indexed by $X\subseteq[n]$, columns indexed by $T$ of size at most $d$, and entry $[T\subseteq X]$. Its column space is $\RM(d,n)$. For $U\subseteq\cX$ define
+Section~\ref{multi} gives a stronger bound at $d=1$ for repeated schedules.
+Theorem~\ref{main} is proved in Sections~\ref{enc}--\ref{color}.
+
+\section{A matrix in every layer}\label{layers}
+Identify $x\in\cX$ with its set of nonzero coordinates.
+The degree-$d$ evaluation matrix $E$ has entry $[T\subseteq x]$ in row $x$
+and column $T$ for $|T|\le d$. Write
+$\nu(U)=K-\rk E_U$. This is the dimension of the degree-at-most-$d$
+polynomials vanishing on $U$. Thus $\AI(f)>d$ iff the nullities on both
+colors vanish. The rows of the radius-$d$ ball give a unit triangular
+matrix in increasing order of weight. Any invertible affine map preserves
+the degree filtration in both directions. In particular, the complemented
+ball also has full rank~\cite{asy}.
+
+Let $n=a+2k+1$ with $a\ge2d+1$ and $k\ge1$. Write the address as
+$(y,z)$ where $y\in\F^a$ and $z=(s,x,w)\in\F\times\F^k\times\F^k$.
+There are $M=\binom{a}{d-1}$ active layers, indexed by
+$\cT=\{T\subseteq[a]:|T|=d-1\}$. Let $A_T$ be a binary $k$-by-$k$ matrix
+for each $T$. In a given layer we specify the set $U$ of zero labels as
+follows. Unspecified labels are one.
+\begin{itemize}
+\item For $|y|\le d-2$ include all $z$. For $|y|=d$ include only $z=0$.
+\item For $y=T\in\cT$ include the two anchors $(0,0,0),(1,0,0)$,
+the data rows $(0,e_i,A_T[i,:])$ for $1\le i\le k$, and all probes
+$(1,0,e_l)$ for $1\le l\le k$.
+\end{itemize}
+This is the default table. A query $(T,j,u)$, with $u\in\F^k$, removes
+the probe $(1,0,e_j)$ in layer $T$ and includes $(1,u,0)$ there. When
+$u=0$ the latter is already an anchor. At most two labels change.
+
+\begin{lemma}\label{layer}
+For the queried table the two nullities are
 \[
- \nu(U)=K(n,d)-\rk E_U.
+  \bigl(\nu(U),\nu(U^c)\bigr)
+   = \bigl(1-[u^\top A_T[:,j]=1],\,0\bigr).
 \]
-The nullity is the dimension of the space of polynomials of degree at most $d$ vanishing on $U$. In particular $\AI(f)>d$ iff $\nu(f^{-1}(0))=\nu(f^{-1}(1))=0$. The rows of weight at most $d$ form a triangular matrix with unit diagonal in increasing weight order. Complementing all coordinates is an invertible affine change of variables and preserves the degree filtration. The complemented ball therefore also has full rank. We use these standard code facts throughout~\cite{asy,carlet}.
+If the first is one then $\AI(f)=d$. The default table has both ranks full.
+\end{lemma}
+\begin{proof}
+Write a polynomial of degree at most $d$ as
+$\sum_{B\subseteq[a],\,|B|\le d}y_B Q_B(z)$, with
+$y_B=\prod_{i\in B}y_i$ and $\deg Q_B\le d-|B|$. The complete layers,
+in increasing order of weight, force $Q_B=0$ for $|B|\le d-2$.
+In an active layer only its own affine polynomial remains. The anchors
+eliminate the constant and the coefficient of $s$, leaving
+$\alpha^\top x+\beta^\top w$. Data rows force $\alpha=A_T\beta$.
+In every unqueried layer the probes give $\beta=0$. In the queried layer
+they give $\beta=\lambda e_j$, and the new row gives
+$\lambda u^\top A_T[:,j]=0$. Finally, evaluating the weight-$d$ rows at
+$z=0$ kills their constant $Q_B$ since each active constant has vanished.
+A surviving generator has degree exactly $d$ by its $y_T w_j$ term.
+The one set contains the complemented radius-$d$ ball because
+$|y|\ge a-d\ge d+1$ there.
+\end{proof}
+
+\begin{corollary}[A separating order]\label{lex}
+If all $s=0$ addresses precede all $s=1$ addresses, one pass requires
+$S\ge(1-H_2(\eps))Mk^2$ bits. Here $H_2$ denotes binary entropy.
+\end{corollary}
+\begin{proof}
+Choose independent uniform matrices and query $u=e_i$. The first part
+depends only on the $Mk^2$ bits of data. Given the midpoint state and the
+random tape, one can predict any one of them by choosing the appropriate
+suffix. Each conditional bit entropy is at most $H_2(\eps)$, since the
+error bit and the prediction determine the true bit. Subadditivity and
+the state bound give the claim, the usual indexing argument~\cite{knr}.
+\end{proof}
+
+\section{One pass in a random order}\label{random}
+A separating cut is unavailable for a general order. The following
+estimate quantifies the cost of predicting a parity without knowing
+the query at the cut.
+
+\begin{lemma}[Predicting a parity]\label{parity}
+Let $X$ have any distribution on $\F^e$ and let $v$ be independent and
+uniform on $\F^e$. If a prediction given $v$ has signed advantage
+$b=2\Pr[\mathrm{correct}]-1$ for $v^\top X$, then
+\[
+ H(X)\le 1+e(1-b^2).
+\]
+Independent randomness or extra query bits independent of $(v,X)$ are allowed.
+\end{lemma}
+\begin{proof}
+Write $p_x=\Pr[X=x]$. The absolute advantage is at most
+$\E_v|\sum_x p_x(-1)^{v^\top x}|$. By Cauchy--Schwarz and orthogonality
+of the characters, its square is at most
+$\sum_x p_x^2\le\max_x p_x$. Recording whether $X$ equals its most likely
+value costs at most one bit of entropy. Otherwise at most $e$ more bits
+are needed. This includes the case $e=0$.
+\end{proof}
+
+\begin{theorem}[Finite one-pass bound]\label{finite}
+Let $\gamma=1-2\eps>0$. In the parameters of Section~\ref{layers}, take
+$L$ initial positions with $\theta=L/N$ and $0<\theta\le\gamma/4$.
+For any input-independent distribution on permutations and error at most $\eps$,
+\[
+ S\ \ge\ Mk\left(\frac{\theta k}{2}(\gamma-4\theta)^2-4\right).
+\]
+\end{theorem}
+\begin{proof}
+Draw all entries of $A=(A_T)_{T\in\cT}$ independently and fairly.
+Apply an independent uniform invertible affine map $\phi$ to the cube.
+Let $R$ contain $\phi$ and all algorithm coins, including the order. Run
+the first $L$ observations on the placed default table and let $Z$ be its
+state. For each $T$ let $I_T$ be the set of indices of data rows in this
+prefix and $e_T=|I_T|$. The side information $D$ consists of these sets
+and the complete values of all data rows outside the prefix. Let $X$
+list the early rows in canonical order.
+
+\lab{Cost of revealing locations}
+The address of a row depends on its entries. In particular, conditioning
+on the sets $I_T$ need not leave the early rows uniform. Nonetheless, the
+sets use $Mk$ bits and, given them, the late values use
+$k\sum_T(k-e_T)$ bits. Since $A$ is determined by $(D,X)$ and conversely
+$(D,X)$ by $(A,R)$,
+\begin{equation}\label{cost}
+ H(X\mid R,D,Z)\ge Mk^2-H(D\mid R)-S
+ \ge k\sum_T \E e_T-Mk-S .
+\end{equation}
+
+\lab{A decoder for each column}
+Fix $T,j$. Draw $u$ uniformly independently of $(A,R)$.
+From $R,D,Z$ and $u$ finish the suffix on the queried table and use its acceptance bit to predict the parity in Lemma~\ref{layer}.
+The suffix is determined because the zero data addresses outside the
+prefix are given, and all other labels there can be reconstructed. Even
+if a query changes the prefix, this still defines a prediction. For fixed
+$A,T,j,u$, at most two changed addresses can meet the prefix, with
+probability at most $2\theta$ by independence of the placement and tape.
+On the complement the simulation is exact. The actual algorithm errs
+with probability at most $\eps$ averaged over the tape for each fixed
+placed input. By a union bound the decoder's error is at most
+$\eps+2\theta$ on average.
+
+Write $B=(R,D,Z)$, and let $b_{Tj}(B)$ be the decoder's conditional
+signed advantage. Thus $\E b_{Tj}\ge\gamma-4\theta$. Given $B$, the
+late part of the parity is known and can be subtracted. The restriction
+of $u$ to $I_T$ is uniform and independent of the unknown column
+$X_{Tj}$ of length $e_T$. The other coordinates of $u$ are independent
+extra randomness. Lemma~\ref{parity}, followed by subadditivity, gives
+\[
+ H(X\mid B)\le Mk+k\sum_T\E e_T
+       -\sum_{T,j}\E[e_T b_{Tj}^2].
+\]
+Combining with~\eqref{cost} yields
+$S\ge\sum_{T,j}\E[e_T b_{Tj}^2]-2Mk$.
+
+\lab{Number of early rows}
+Fix the data and tape, leaving only $\phi$ random. The $k$ data addresses
+of a layer are distinct. Their images are pairwise uniform without
+replacement, since the affine group is doubly transitive. Thus
+$\E e_T=\theta k$ and $\operatorname{Var}(e_T)\le\theta k$ also
+unconditionally. Chebyshev gives
+$\Pr[e_T<\theta k/2]\le4/(\theta k)$. No independence between the
+decoder's success and this count is needed. Since $|b_{Tj}|\le1$,
+\[
+ \E[e_T b_{Tj}^2]\ge\frac{\theta k}2
+ \left((\E b_{Tj})^2-\frac4{\theta k}\right)
+ \ge\frac{\theta k}2(\gamma-4\theta)^2-2.
+\]
+Summing proves the finite bound.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{one}]
+Take $L=\lfloor\gamma N/8\rfloor$, $k=\lfloor n/4\rfloor$ and
+$a=n-2k-1$. For fixed $d,\eps$ and sufficiently large $n$,
+$a\ge2d+1$, $\theta\ge\gamma/16$ and $M=\Theta_d(n^{d-1})$.
+Theorem~\ref{finite} gives $\Omega_{d,\eps}(n^{d+1})$.
+One pass with omissions is covered by appending the missing addresses
+and ignoring them.
+\end{proof}
+
+\section{Two disjointness encodings}\label{enc}
+We return to general $d$ and use the evaluation matrix of Section~\ref{layers}.
+Its column space is $\RM(d,n)$. The following encodings keep the addresses
+controlled by different input bits disjoint.
 
 For bit vectors $a,b\in\{0,1\}^m$ let $h=\sum_i a_i b_i$ as an ordinary integer. We construct a zero set $U=U(a,b)$. All unspecified points have color one. Each variable bit controls at most two addresses, and the address sets of distinct bits are disjoint.
 
@@ -144,11 +319,10 @@ Write a point as $(u,z)$ with $u\in\F$. The indices are all $d$-sets $T$ in the 
 Write a polynomial vanishing on $U$ as $P_0(z)+uP_1(z)$, with degrees at most $d$ and $d-1$. On the ball of radius $d-1$ both parts vanish, so $P_1=0$ and the only possible terms of $P_0$ have degree exactly $d$. On layer $d$ the value at $T$ is precisely the coefficient of $x_T=\prod_{j\in T}x_j$. It is free exactly when $a_T=b_T=1$. Every such monomial vanishes on $U$. This proves the first nullity. For the other color, all points of total weight at least $d+2$ are available. They contain the complemented radius-$d$ ball because $n-d\ge d+2$.
 \end{proof}
 
-\subsection{Why the central layer needs a different encoding}
+\lab{Why the central layer needs a different encoding}
 At $n=2d+1$, $K(n,d)=N/2$. A table with both ranks full must be balanced. In Lemma~\ref{even} the weight can depend on the inputs even when $h=0$. The next construction keeps the weight fixed by exchanging one row in each of two pairs. Basis exchange is familiar in constructions of functions of optimal immunity~\cite{li}. Here the two choices must be separately readable by the two parties, and every simultaneous collision must cost one rank.
 
-\newe
-\section{The balanced construction}\label{oddpage}
+\subsection{The balanced construction}\label{oddpage}
 \begin{lemma}\label{odd}
 For $n=2d+1$ there is an encoding on $m=\binom{n-3}{d-1}$ coordinates with $|U|=N/2$ and $(\nu(U),\nu(\cX\setminus U))=(h,h)$.
 \end{lemma}
@@ -160,17 +334,17 @@ Distinguish coordinates $1,2,3$. For every $(d-1)$-set $T$ of the other coordina
 \]
 Start with the ball of radius $d$. For each $T$, remove $P_T,Q_T$. Insert $P_T$ if $a_T=1$ and $Q_T$ otherwise. Also insert $V_T$ if $b_T=1$ and $W_T$ otherwise. The four-point groups are disjoint, and each contributes exactly two rows.
 
-Every polynomial of degree at most $d$ vanishing on the unchanged rows has only coefficients $p_T,q_T$ at $P_T,Q_T$ left. Indeed all lower coefficients vanish first, then every unchanged degree-$d$ row kills its own coefficient. A reserved monomial can contribute on a high row for $T$ only if its ordinary coordinates equal $T$, by cardinality. Evaluation at $V_T$ gives $p_T$ and at $W_T$ gives $p_T+q_T$.
+Every polynomial of degree at most $d$ vanishing on the unchanged rows has only coefficients $\xi_T,\eta_T$ at $P_T,Q_T$ left. Indeed all lower coefficients vanish first, then every unchanged degree-$d$ row kills its own coefficient. A reserved monomial can contribute on a high row for $T$ only if its ordinary coordinates equal $T$, by cardinality. Evaluation at $V_T$ gives $\xi_T$ and at $W_T$ gives $\xi_T+\eta_T$.
 \begin{center}
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}ccccc@{}}
 \toprule
 $a_T$ & $b_T$ & Selected rows & Evaluations forced to zero & Free coefficient\\
 \midrule
-0 & 0 & $Q_T,W_T$ & $q_T,\ p_T+q_T$ & none\\
-0 & 1 & $Q_T,V_T$ & $q_T,\ p_T$ & none\\
-1 & 0 & $P_T,W_T$ & $p_T,\ p_T+q_T$ & none\\
-1 & 1 & $P_T,V_T$ & $p_T,\ p_T$ & $q_T$\\
+0 & 0 & $Q_T,W_T$ & $\eta_T,\ \xi_T+\eta_T$ & none\\
+0 & 1 & $Q_T,V_T$ & $\eta_T,\ \xi_T$ & none\\
+1 & 0 & $P_T,W_T$ & $\xi_T,\ \xi_T+\eta_T$ & none\\
+1 & 1 & $P_T,V_T$ & $\xi_T,\ \xi_T$ & $\eta_T$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -181,9 +355,8 @@ Thus $\nu(U)=h$. For the other color, let $X^*$ denote the point obtained by fli
 The unselected high row becomes $P'_T$ if $b_T=1$ and $Q'_T$ otherwise. The unselected low row becomes $V'_T$ if $a_T=1$ and $W'_T$ otherwise. Inclusion reverses under flipping, so $V'_T$ contains only $P'_T$ among all reserved low rows, and $W'_T$ contains precisely $P'_T,Q'_T$. The table therefore applies with $a,b$ exchanged. The free coefficients in the flipped basis are exactly those at $Q'_T$ for the $h$ collisions. This proves $\nu(\cX\setminus U)=h$ directly.
 \end{proof}
 
-\lab{The promise}When $h=1$ the first kernel is generated by a degree-$d$ monomial. Any one-dimensional vanishing space at degree $d$ has no nonzero element of smaller degree. Otherwise multiplying such an element by a coordinate nonconstant on its support gives a second independent element. The support has at least two points, since a singleton indicator has degree $n$. Both constructions therefore give the promise of Theorem~\ref{main} when $h\in\{0,1\}$. In the first construction $m/\binom nd=(n-d)/n$. In the second the ratio is $d(d+1)/(2(2d+1)(2d-1))>1/8$.
+\lab{The promise}When $h=1$ the first kernel is generated by a degree-$d$ monomial. Any one-dimensional vanishing space at degree $d$ has no nonzero element of smaller degree. Otherwise multiplying such an element by a coordinate nonconstant on its support gives a second independent element. The support has at least two points, since a singleton indicator has degree $n$. Both constructions therefore give the promise of Theorem~\ref{main} when $h\in\{0,1\}$. In fact every $h>0$ gives immunity exactly $d$, since the free coefficients in each nontrivial kernel are supported on degree $d$ in the indicated basis. In the first construction $m/\binom nd=(n-d)/n$. In the second the ratio is $d(d+1)/(2(2d+1)(2d-1))>1/8$.
 
-\newe
 \section{A direct bound for any fixed order}\label{direct}
 For one fixed permutation a shorter proof gives a useful constant. We include it to isolate the algebraic construction from the extra argument required by random schedules. Write $H_2(x)=-x\log x-(1-x)\log(1-x)$, with $0\log0=0$.
 
@@ -191,7 +364,7 @@ For one fixed permutation a shorter proof gives a useful constant. We include it
 For a fixed order, a one-pass algorithm in Theorem~\ref{main} requires at least $(1-H_2(\eps))m/16$ bits of state. For lexicographic order the factor $1/16$ may be dropped.
 \end{proposition}
 \begin{proof}
-We can move the encoding by any invertible affine permutation of the cube, since it and its inverse preserve the degree filtration. Choose such a permutation uniformly. Divide the input order into halves of $N/2$ slots. We want all Alice addresses of a coordinate in the first half and all its Bob addresses in the second.
+The affine invariance noted in Section~\ref{layers} lets us move the encoding by any invertible affine permutation of the cube. Choose such a permutation uniformly. Divide the input order into halves of $N/2$ slots. We want all Alice addresses of a coordinate in the first half and all its Bob addresses in the second.
 
 For Lemma~\ref{even}, two distinct points have uniform distinct images. The required event has probability $N/(4(N-1))$. For Lemma~\ref{odd}, the four points in order $P_T,Q_T,V_T,W_T$ are affinely independent. Subtracting the first leaves the vectors $e_1+e_2,e_3,e_2$. A uniform affine permutation sends them to a uniform ordered affinely independent quadruple, by extension to a basis. The first two images must land in the first half and the third in the second. The fourth must avoid their four-point affine span. At most two points of this span are in the second half, so the probability is at least
 \[
@@ -208,7 +381,6 @@ Give Alice a uniform $k$-bit vector $A$ and Bob a singleton at index $j$. The ou
 
 This proof permits the placement to depend on the fixed order. For a distribution over orders, correctness on each fixed table only controls the average error across orders. Choosing the placement after seeing the sampled order could violate that guarantee.
 
-\newe
 \section{A communication estimate}\label{information}
 We need a distribution fixed independently of the read order. A worst-case disjointness lower bound~\cite{raz} applied after fixing the order would allow the input to depend on it. The next estimate is a version of the information and cut-and-paste argument of Bar-Yossef et al.~\cite[Lemma 6.3]{bjks}. We give details to track the average over coordinates.
 
@@ -218,13 +390,13 @@ Under $\mu_0$ all pairs $(a_i,b_i)$ are independent. All $D_i,Z_i$ are mutually 
 For any deterministic two-party protocol with transcript length at most $C$ bits, including the output bit, $\sum_{i=1}^m\Delta_i^2\le 25\ln(2)C\le25C$. The same bound holds with independent public randomness.
 \end{lemma}
 \begin{proof}
-Here $h(P,Q)$ denotes a distance, distinct from the collision count. Use $h(P,Q)^2=1-\sum_t\sqrt{P(t)Q(t)}$ for Hellinger distance. It is Euclidean distance between square roots divided by $\sqrt2$. Cauchy--Schwarz gives $\TV\le\sqrt2 h$. For equiprobable laws $P,Q$ of a transcript conditioned on a fair bit $Z$, let $M=(P+Q)/2$. Jensen's inequality for $-\ln$ yields
-$D_{\rm KL}^{\rm nat}(P\Vert M)\ge-2\ln\sum_t\sqrt{P(t)M(t)}\ge2h^2(P,M)$.
-The triangle inequality via $M$ now gives $h^2(P,Q)\le 2\ln(2) I(Z;\text{transcript})$, with information in bits.
+Use $\HH(P,Q)^2=1-\sum_t\sqrt{P(t)Q(t)}$ for Hellinger distance. It is Euclidean distance between square roots divided by $\sqrt2$. Cauchy--Schwarz gives $\TV\le\sqrt2 \HH$. For equiprobable laws $P,Q$ of a transcript conditioned on a fair bit $Z$, let $M=(P+Q)/2$. Jensen's inequality for $-\ln$ yields
+$D_{\rm KL}^{\rm nat}(P\Vert M)\ge-2\ln\sum_t\sqrt{P(t)M(t)}\ge2\HH^2(P,M)$.
+The triangle inequality via $M$ now gives $\HH^2(P,Q)\le 2\ln(2) I(Z;\text{transcript})$, with information in bits.
 
-Fix $i$ and $D_{-i}$. Let $P_{uv}$ be the transcript law with pair $i$ fixed to $(u,v)$. The remaining inputs of the two parties are independent under this conditioning. Each transcript has a rectangular preimage, since each successive message restricts just one side for a fixed history. Hence pointwise $P_{00}P_{11}=P_{01}P_{10}$. Writing $\alpha=h(P_{00},P_{10})$ and $\beta=h(P_{00},P_{01})$ gives
+Fix $i$ and $D_{-i}$. Let $P_{uv}$ be the transcript law with pair $i$ fixed to $(u,v)$. The remaining inputs of the two parties are independent under this conditioning. Each transcript has a rectangular preimage, since each successive message restricts just one side for a fixed history. Hence pointwise $P_{00}P_{11}=P_{01}P_{10}$. Writing $\alpha=\HH(P_{00},P_{10})$ and $\beta=\HH(P_{00},P_{01})$ gives
 \[
- h(P_{00},P_{11})=h(P_{01},P_{10})\le\alpha+\beta.
+ \HH(P_{00},P_{11})=\HH(P_{01},P_{10})\le\alpha+\beta.
 \]
 Under $\mu_0$ the conditional law is $M_0=P_{00}/2+(P_{10}+P_{01})/4$. Inserting $P_{00}$ between this mixture and $P_{11}$ gives
 \[
@@ -236,7 +408,6 @@ Averaging over $D_{-i}$ and squaring gives $\Delta_i^2\le(25/4)\E(\alpha^2+\beta
 The $Z_i$ are independent given $D$. Thus $\sum_i I(Z_i;\Pi\mid D)\le I(Z;\Pi\mid D)\le C$ by conditional subadditivity and padding to fixed length. For public randomness condition on the coins and use Jensen's inequality.
 \end{proof}
 
-\newe
 \section{One random coloring}\label{color}
 For each address group $i$, the encoding uses at most $t$ Alice addresses and $t$ Bob addresses. Place the entire table by a uniform invertible affine map $\phi$, independently of the algorithm's random tape $\rho$, which includes its schedule. For fixed $\phi,\rho$ let $\delta_i$ be the absolute gap in acceptance probabilities under the two input laws $\mu_0,\mu_i$. Only the input pairs are random in this definition. The promise and worst-case guarantee give
 \begin{equation}\label{gap}
@@ -245,11 +416,11 @@ For each address group $i$, the encoding uses at most $t$ Alice addresses and $t
 Indeed, for each fixed placement the $\mu_0$ minus $\mu_i$ acceptance gap, averaged over the tape, is at least $\gamma$ for each $i$. Taking absolute values before averaging can only increase the bound.
 
 \subsection{Conflicting addresses}
-Divide the base word of length $M\le qN$ into $L\ge1$ consecutive chunks whose sizes differ by at most one, allowing empty chunks. Call $i$ bad if a chunk contains both an Alice and a Bob address of $i$. Write $B_L$ for the number of bad indices and put $F=t^2q^2$. Then
+Divide the base word of length $M_{\rm w}\le qN$ into $L\ge1$ consecutive chunks whose sizes differ by at most one, allowing empty chunks. Call $i$ bad if a chunk contains both an Alice and a Bob address of $i$. Write $B_L$ for the number of bad indices and put $F=t^2q^2$. Then
 \begin{equation}\label{bad}
  \E B_L\le 2Fm/L.
 \end{equation}
-Fix the tape and a cross-party address pair. Its images are uniform distinct points by double transitivity. Given the first image, at most $q$ chunks contain it. For $M>0$ these chunks contain at most $q(\lceil M/L\rceil-1)$ other distinct points in total. Thus the collision probability is at most $qM/(L(N-1))\le 2q^2/L$. For $M=0$ there are no collisions. Sum over at most $t^2$ pairs per index.
+Fix the tape and a cross-party address pair. Its images are uniform distinct points by double transitivity. Given the first image, at most $q$ chunks contain it. For $M_{\rm w}>0$ these chunks contain at most $q(\lceil M_{\rm w}/L\rceil-1)$ other distinct points in total. Thus the collision probability is at most $qM_{\rm w}/(L(N-1))\le 2q^2/L$. For $M_{\rm w}=0$ there are no collisions. Sum over at most $t^2$ pairs per index.
 
 \subsection{Averaging the communication cost}
 Fix $\phi,\rho$ and any set $G$ of good indices chosen without the input. Assign each chunk independently and fairly to Alice or Bob. Retain $i\in G$ if every chunk touching its addresses has the corresponding owner. At most $2tq$ chunks impose conditions and none conflict. The probability of retention is at least $4^{-tq}$. Reuse the coloring on all $r$ repetitions.
@@ -263,8 +434,7 @@ Lemma~\ref{info} gives $\sum_{i\in H}\delta_i^2\le25rL(S+1)$ for every coloring.
  \qquad \sum_{i\in G}\delta_i^2\le25WL .
 \end{equation}
 
-\newe
-\section{From one scale to several}\label{scales}
+\subsection{From one scale to several}\label{scales}
 The point of~\eqref{weighted} is that each index contributes its squared gap in proportion to its probability of retention. This lets us use a single random coloring even when no one coloring covers all good indices.
 
 A set $G$ of good indices may depend on the placement and tape, as long as it is chosen before the input and the coloring. Cauchy--Schwarz on $G$ followed by concavity of the square root gives
@@ -274,14 +444,14 @@ A set $G$ of good indices may depend on the placement and tape, as long as it is
  \le \sqrt{25WL\,\E_{\phi,\rho}|G|}.
 \end{equation}
 
-\subsection{One scale and an explicit constant}
+\lab{One scale and an explicit constant}
 Take $L=\lceil4F/\gamma\rceil$ and all good indices as $G$. Each discarded index costs at most one in~\eqref{gap}, so~\eqref{bad} bounds the expected loss by $\gamma m/2$. With $L\le5F/\gamma$,
 \[
  \frac{\gamma m}{2}\le\sqrt{25WLm}\le\sqrt{125WFm/\gamma}.
 \]
 Squaring proves $WF\ge\gamma^3 m/500$. In particular, for error $1/3$ and a repeated permutation, $p(S+1)\ge m/864000$ in the balanced case and $p(S+1)\ge m/54000$ in the other case. These are explicit lower bounds with no attempt to optimize the constants.
 
-\subsection{Several scales for small advantage}
+\lab{Several scales for small advantage}
 Use $L_j=F2^j$ chunks at level $j=0,\dots,J$. For each placement and tape, put an index in $G_j$ at the first level where it is good. Indices good at no level are bad at level $J$, so the expected loss from omitting them is at most $2m/2^J\le\gamma m/2$.
 
 Clearly $\E|G_0|\le m$. For $j\ge1$, membership in $G_j$ implies a conflict at level $j-1$. By~\eqref{bad},
@@ -295,100 +465,211 @@ In particular $L_j \E |G_j|\le4Fm$ at every level. This reasoning does not requi
 \]
 It follows that $WF\ge\gamma^2m/(400(J+1)^2)$. Together the two estimates prove Theorem~\ref{main}. \hfill\qedsymbol
 
-\newe
+\begin{corollary}[Transfer by symmetry]\label{generic}
+Consider a promise problem on labelings of $N\ge2$ positions invariant
+under a doubly transitive permutation group. Suppose there is an encoding
+of $m$ pairs of bits with fixed labels outside disjoint address sets,
+one set of size at most $t$ for each input bit. Labels inside each set
+depend only on its bit. Suppose that zero and one intersections give
+opposite promised answers. Then~\eqref{bound} holds with these $t,m$.
+\end{corollary}
+\begin{proof}
+Place the encoding by a uniform group element. Double transitivity gives
+the same cross-pair collision probability, and invariance gives the same
+average gap. The protocol and the two scale estimates use only these
+properties and the ownership of the input bits. In particular, the result
+applies to testing whether both parts of a code partition determine every
+codeword whenever the code has the stated symmetry and encoding.
+\end{proof}
+
+\section{Repeated reads at degree one}\label{multi}
+The one-way decoder of Section~\ref{random} is unavailable when later
+passes can revisit early rows. We give a separate reduction from the
+two-party rank problem. The key issue is that the addresses representing
+a player's rows may depend on the values of those rows.
+
+\begin{theorem}\label{ranktransfer}
+For $d=1$ in the model of Section~\ref{model},
+\[
+ 16^q q^2 r(S+1)=\Omega_\eps(n^2).
+\]
+In particular $p(S+1)=\Omega_\eps(n^2)$ for one permutation repeated
+$p$ times. The same defect-one promise as in Theorem~\ref{one} suffices.
+\end{theorem}
+\begin{proof}
+We use the following established lower bound. When Alice and Bob hold
+binary $\ell$-by-$\ell$ matrices $A,B$ whose sum has rank $\ell$ or
+$\ell-1$, any randomized protocol with fixed error below one half uses
+$\Omega(\ell^2)$ bits for sufficiently large $\ell$, with a constant
+depending on the error~\cite{lsww,ss}. This is the consecutive-rank
+case of~\cite[Theorem 1.1]{ss}. All public random choices below can
+be implemented with shared coins.
+
+\lab{Encoding with extra coordinates}
+Let $k=\lfloor(n-1)/3\rfloor$ and $b=n-2k-1\ge k$. We may assume $n$
+large. Write an address as $(s,x,w,v)$ with dimensions $1,k,k,b$. Put
+zeros at the origin, the $s$ unit vector and all $b$ unit vectors of $v$.
+For $k$-by-$k$ matrices $X,Y$ also put zeros at the $2k$ addresses
+\[
+ (0,e_i,X[i,:],v_i),\qquad (1,e_i,Y[i,:],v'_i)
+ \quad (1\le i\le k).
+\]
+The extra bits $v_i,v'_i$ can be chosen arbitrarily. All other labels are
+one. An affine polynomial vanishing on these zeros is
+$\alpha^\top x+\beta^\top w$ with $\alpha=X\beta=Y\beta$. Thus its
+kernel dimension is $k-\rk(X+Y)$. Since $N-(n+1)>N/2$ for $n\ge4$,
+the opposite color has full rank. In the rank-drop case the immunity is
+exactly one.
+
+For each defect $\delta\in\{0,1\}$, our reference distribution takes
+$D=X+Y$ uniform of rank $k-\delta$, $X$ uniform independently, all
+extra bits independent and uniform, and a uniform affine placement
+$\phi$ independent of everything else. In particular, the input law
+is independent of the algorithm tape.
+
+\lab{Choosing owners}
+Fix the tape. Append any omitted addresses to the base word, ignoring
+them in the computation. Use $L=4q^2$ chunks of nearly equal size as in
+Section~\ref{color}. A coloring classifies each address as Alice only,
+Bob only, or mixed according to the owners of all its occurrences.
+There is a coloring for which two independent uniform addresses are
+exclusively owned by opposite players with probability at least
+$\lambda=4^{-q}/2$. Indeed, they are distinct with probability $1-1/N$.
+Given distinctness, the chance of sharing a chunk is at most
+$2q^2/L=1/2$ by the cross-pair estimate. Otherwise a random coloring
+assigns them opposite exclusive owners with probability at least
+$2\cdot4^{-q}$. Average and fix such a coloring using the tape alone.
+
+\lab{Replacing the address classes by independent draws}
+Let $\pi$ be the proportions of the three classes on the whole cube.
+For fixed unpadded data at one slot, let $\pi_\phi$ be the corresponding
+proportions among its $2^b$ placed addresses as the extra bits vary.
+For each class the empirical proportion is unbiased and has variance
+at most $1/(4\cdot 2^b)$ over $\phi$, by sampling pairwise without
+replacement. Consequently
+$\E_\phi\TV(\pi_\phi,\pi)\le 3\cdot2^{-b/2}/4$.
+
+In the reference law we can first draw the class at each slot and
+then choose a uniform extra string realizing that class. Instead draw
+all $2k$ classes independently from $\pi$ and use the same conditional
+choice of strings. Use a dummy missing row if the specified class has
+no realization. Conditional on the tape, placement and matrices, the
+original class draws were independent because the extra strings were.
+The product variation bound, averaged over the independent placement,
+therefore changes the joint law by at most
+$(3/2)k2^{-b/2}$. This estimate is for the reference matrices, before any
+conditioning on available slots.
+
+\lab{Embedding the communication input}
+Call a pair of slots split when the two drawn classes give opposite
+exclusive owners. The number of split pairs is binomial with mean at
+least $\lambda k$. Except with probability at most $4/(\lambda k)$
+there are at least $\ell=\lfloor\lambda k/2\rfloor$ split pairs.
+Abort on failure. Choose the first $\ell$ of them publicly, and move
+these rows to the end for the following display only.
+
+Given inputs $A,B$ with $\rk(A+B)=\ell-\delta$, use the following
+distribution for $D$ in place of its independent reference distribution.
+\[
+ D=\begin{pmatrix} I_{k-\ell}&0\\ C&P(A+B)\end{pmatrix}Q,
+\]
+where $P,Q$ are independent uniform invertible matrices of sizes $\ell,k$,
+and $C$ is uniform of size $\ell$ by $k-\ell$, all public. This is
+uniform of rank $k-\delta$ conditional on independence of the first
+$k-\ell$ rows. For full rank this follows by the right action of $Q$.
+For defect one the unique nonzero left relation has a uniform nonzero
+last part by $P$, and an independent uniform first part by $C$. For a
+fixed relation the right action is transitive on matrices with that
+relation and rank $k-1$. Under the unrestricted reference law the
+probability of an excluded relation is
+$(2^{k-\ell}-1)/(2^k-1)\le 2^{-\ell}$. The replacement thus costs at
+most $2^{-\ell}$ in variation for every successful pattern of classes.
+
+For each selected row, split the displayed sum into the two contributions
+using $PA$ and $PB$, assigning the known $C$ part to Alice. Multiply
+by $Q$ and add the same fresh uniform public row to both contributions.
+Place Alice's result in the slot assigned to her and Bob's in the other.
+This yields a uniform $X$ conditional on $D$ and the class pattern.
+For the unselected pairs $D$ is public, so generate both slots publicly.
+Now draw the extra bits conditional on the assigned class, locally for a
+private slot and publicly for the others. A missing private row simply
+creates no zero. Every actual private zero is visible only in chunks of
+its owner. Thus the simulation passes the state at chunk boundaries and
+uses at most $rL(S+1)$ communication bits including the answer.
+
+The simulated error on each promised pair is at most
+\[
+ \eps+\tfrac32 k2^{-b/2}+4/(\lambda k)+2^{-\ell}.
+\]
+If $\lambda k$ exceeds a sufficiently large constant depending on
+$\eps$, this is bounded away from one half. The rank lower bound then
+gives $rL(S+1)=\Omega_\eps(\lambda^2 k^2)$.
+For smaller $\lambda k$ the claim follows directly from $r(S+1)\ge1$
+and $k=\Theta(n)$. This proves the theorem.
+\end{proof}
+
 \section{Related work and open questions}
 \lab{Evaluation codes}Carlet~\cite[Chapter 9]{carlet} develops the algebraic immunity framework. Abbe, Shpilka and Ye~\cite{asy} survey Reed--Muller codes. Li et al.~\cite{li} study constructions attaining optimal immunity. Our balanced construction uses a prescribed set of exchanges from the Hamming ball, with each of two parties controlling a disjoint pair of rows. The feature used here is the exact defect $|a\cap b|$ throughout that product family. Kashyap and Thangaraj~\cite{kt} analyze tree and trellis realizations of codes. Here each input labels coordinates of an already known code, and the algorithm decides whether each label class is a determining set.
 
 \lab{Communication and order}Razborov~\cite{raz} established a distributional disjointness lower bound. The information argument in Section~\ref{information} follows the method of Bar-Yossef et al.~\cite{bjks}. Chakrabarti, Cormode and McGregor~\cite{ccm} study robust communication bounds for randomly allocated inputs, including applications to random-order streams. Our order argument uses the doubly transitive affine action to place a fixed collection of disjoint address groups against an arbitrary schedule distribution. For a fixed placement we average the sum of squared acceptance gaps over chunk colorings. Grouping indices by their first conflict-free scale then improves the dependence on the advantage.
 
+\lab{Streaming rank}
+Clarkson and Woodruff~\cite[Theorem 5.4 in the full version]{cw}
+give a one-pass rank lower bound by indexing. Sun and Wang~\cite{sw}
+study distributed singularity. Li et al.~\cite{lsww} and Sherstov and
+Storozhenko~\cite{ss} give rank bounds under promises, including the
+finite-field result used in Section~\ref{multi}. Our input supplies one
+label per predetermined evaluation row. The location, rather than a
+payload, carries a matrix row. The prefix entropy charge in
+Section~\ref{random} and the extra-coordinate sampling in
+Section~\ref{multi} address this distinction.
 
-\subsection{What remains open}
-Two incremental row bases use $O(K(n,d)^2+n)$ bits. Alternatively, store the $N$ labels and enumerate all $K(n,d)$-bit coefficient vectors in unbounded time. At fixed error these comparisons leave the following one-pass gaps.
+\subsection{Remaining questions}
+For fixed error the one-pass comparisons are as follows.
 \begin{center}
 \begin{tabular}{@{}lll@{}}
 \toprule
 Parameters & Lower bound & Upper bound\\
 \midrule
-Fixed $d$ & $\Omega_d(n^d)$ & $O_d(n^{2d})$\\
-$n=2d+1$ & $\Omega(N/\sqrt n)$ & $O(N)$\\
+Fixed $d\ge1$ & $\Omega_{d,\eps}(n^{d+1})$ & $O_d(n^{d+1})$\\
+$n=2d+1$ & $\Omega_\eps(N/\sqrt n)$ & $O(N)$\\
 \bottomrule
 \end{tabular}
 \end{center}
-A sharper comparison would require either a way to compress the evolving row spans or a stronger lower bound. The cost $4^{tq}$ in~\eqref{bound} comes from prescribing a chunk owner for each occurrence of an address. We do not know whether exponential dependence on $q$ is necessary. Adaptive addressing is outside our model.
+Can the central gap of order $\sqrt n$ be closed? For fixed $d\ge2$,
+does a direct sum over the active layers give
+$p(S+1)=\Omega_{d,\eps}(n^{d+1})$ for repeated permutations?
+Finally, can one reduce the exponential loss in the read multiplicity?
+Prescribing owners in Section~\ref{color} costs up to $2tq$ independent
+coin outcomes. For fixed $d$ and $q=\omega(\log n)$ the resulting bound
+on $S+1$ becomes trivial. At the central degree the comparable scale
+is linear in $n$. Adaptive addressing presents a different obstruction.
+Fixing the tape then leaves an input-dependent cut, so the prefix estimates
+and the chunk simulation no longer apply.
 
-\subsection{Verification}
-Lean~4 checks the coefficient descriptions for both colors in Lemmas~\ref{even} and~\ref{odd}, including the change of basis $c'_S=\sum_{T\supseteq S}c_T$ induced by flipping all bits. It also checks the finite counting and weighted averaging in~\eqref{weighted}, assuming the budget for each coloring. Dimension counts, the exact-immunity promise, the information inequality, the protocol simulation and the probability estimates remain paper proofs. The full theorem has not been formalized.
+\subsection{Verification and availability}
+For the two disjointness constructions, Lean~4 checks the kernel
+descriptions for both colors, their dimensions, balance at the central
+degree, the full-rank criterion and exact immunity on a collision.
+It also checks the affine equations in Lemma~\ref{layer} and the
+finite weighted coloring bound given a per-coloring budget.
+The assembly across layers, information and probability inequalities,
+rank transfer and full streaming theorems are paper proofs.
+The source, finite tests and verification map are in
+\href{https://github.com/khanukov/Streaming-Space-Lower-Bounds}{\texttt{khanukov/Streaming-Space-Lower-Bounds}}.
 
-The repository includes the Lean source, a kernel replay, finite rank and placement checks, and the manuscript source. All finite tests use generated inputs. See the verification map in \href{https://github.com/khanukov/Streaming-Space-Lower-Bounds}{\texttt{khanukov/Streaming-Space-Lower-Bounds}}.
-
-\newe
 \begingroup
-\renewcommand{\refname}{References}
-\setlength\emergencystretch{2em}
-\fontsize{10.4pt}{12.4pt}\selectfont
-\begin{thebibliography}{99}
-\raggedright
-\setlength{\itemsep}{4pt}
-\bibitem{asy}
-E. Abbe, A. Shpilka and M. Ye.
-Reed--Muller codes: Theory and algorithms.
-\emph{IEEE Transactions on Information Theory} 67(6), 3251--3277, 2021.
-\refdoi{10.1109/TIT.2020.3004749}.
-
-\bibitem{bjks}
-Z. Bar-Yossef, T. S. Jayram, R. Kumar and D. Sivakumar.
-An information statistics approach to data stream and communication complexity.
-\emph{Journal of Computer and System Sciences} 68(4), 702--732, 2004.
-\refdoi{10.1016/j.jcss.2003.11.006}.
-
-\bibitem{carlet}
-C. Carlet.
-\emph{Boolean Functions for Cryptography and Coding Theory}.
-Cambridge University Press, 2021. Chapter 9, pp.\ 321--351.
-\refdoi{10.1017/9781108606806}.
-
-\bibitem{ccm}
-A. Chakrabarti, G. Cormode and A. McGregor.
-Robust lower bounds for communication and stream computation.
-\emph{Theory of Computing} 12(10), 1--35, 2016.
-\refdoi{10.4086/toc.2016.v012a010}.
-
-\bibitem{dt}
-F. Didier and J.-P. Tillich.
-Computing the algebraic immunity efficiently.
-\emph{Fast Software Encryption}, LNCS 4047, 359--374, 2006.
-\href{https://doi.org/10.1007/11799313_23}{\texttt{doi:10.1007/11799313\_23}}.
-
-\bibitem{kt}
-N. Kashyap and A. Thangaraj.
-The treewidth of MDS and Reed--Muller codes.
-\emph{IEEE Transactions on Information Theory} 58(7), 4837--4847, 2012.
-\href{https://arxiv.org/abs/1102.2734}{\texttt{arXiv:1102.2734}}.
-
-\bibitem{knr}
-I. Kremer, N. Nisan and D. Ron.
-On randomized one-round communication complexity.
-\emph{Computational Complexity} 8(1), 21--49, 1999.
-\refdoi{10.1007/s000370050018}.
-
-\bibitem{li}
-N. Li, L. Qu, W.-F. Qi, G. Feng, C. Li and D. Xie.
-On the construction of Boolean functions with optimal algebraic immunity.
-\emph{IEEE Transactions on Information Theory} 54(3), 1330--1334, 2008.
-\refdoi{10.1109/TIT.2007.915914}.
-
-\bibitem{raz}
-A. A. Razborov.
-On the distributional complexity of disjointness.
-\emph{Theoretical Computer Science} 106(2), 385--390, 1992.
-\refdoi{10.1016/0304-3975(92)90260-M}.
-\end{thebibliography}
+\small
+\bibliographystyle{abbrvnat}
+\bibliography{references}
 \endgroup
 
-\vspace{6pt}
-\lab{Acknowledgment}Feedback on an earlier draft suggested applying random chunk colorings to the repeated-order case and tightening the mixture estimate in Lemma~\ref{info}.
-
-\vspace{6pt}
-{\large\bfseries\color{ink}AI Disclosure}\par
-OpenAI's ChatGPT and Codex contributed to all sections, including the mathematical constructions, the communication and scheduling proofs, literature searches, proof checking, drafting and typesetting. They also contributed to the Lean and Python code. The named author is responsible for the claims, attribution and presentation of this work.
+\section*{AI Disclosure}
+OpenAI ChatGPT and Codex contributed to all sections, including mathematical
+constructions and proofs, literature searches, checking, drafting, typesetting
+and the Lean and Python software. Two other AI models, identified by the
+author as Opus 5.5 and Gemeni Neon, provided feedback on drafts. Suggestions
+included reusing random colorings, tightening the mixture bound, storing
+basis addresses, and the layered indexing construction for a separating
+order. The author is responsible for the claims, attribution and presentation.
 \end{document}

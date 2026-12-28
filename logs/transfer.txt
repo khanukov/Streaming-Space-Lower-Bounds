@@ -1,0 +1,3 @@
+Lift: conditional uniformity and excluded mass checked on 60504 draws
+Padded affine systems: 772 pairs with both color ranks checked
+Ownership: 3 schedules and 6561 class maps, padding and split bounds passed

@@ -27,6 +27,10 @@ jobs:
         shell: bash
       - run: python3 -B checks/averaging.py | diff -u logs/averaging.txt -
         shell: bash
+      - run: python3 -B checks/layers.py | diff -u logs/layers.txt -
+        shell: bash
+      - run: python3 -B checks/transfer.py | diff -u logs/transfer.txt -
+        shell: bash
   kernel:
     name: Lean build and kernel replay
     runs-on: ubuntu-24.04
@@ -51,7 +55,7 @@ jobs:
         env:
           MATHLIB_NO_CACHE_ON_UPDATE: "1"
         run: |
-          lake exe cache get Mathlib.Data.Finset.Powerset Mathlib.Data.ZMod.Basic Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Tactic.Ring
+          lake exe cache get Mathlib.Data.Finset.Powerset Mathlib.Data.ZMod.Basic Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Tactic.Ring Mathlib.LinearAlgebra.Dimension.Constructions Mathlib.Algebra.Field.ZMod Mathlib.Data.Fintype.Powerset Mathlib.Algebra.BigOperators.Ring.Finset
       - name: Build the local proofs
         working-directory: lean
         run: lake build
@@ -61,15 +65,15 @@ jobs:
           lake env lean Audit.lean
           lake env lean --run Replay.lean
   manuscript:
-    name: Rebuild both manuscripts
+    name: Rebuild the primary article with pdfLaTeX and BibTeX
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install XeLaTeX and Latin Modern
+      - name: Install TeX Live and Latin Modern
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-latex-extra texlive-fonts-recommended fonts-lmodern lmodern
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended lmodern
       - run: bash scripts/build_paper.sh

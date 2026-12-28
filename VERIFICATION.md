@@ -1,35 +1,34 @@
-# What was checked
+# Verification map
 
-## Definitions
+The [article](note/Streaming-AI-short.pdf) gives the proofs of the streaming theorems. The [Markdown version](PROOF.md) follows the main arguments. The following table distinguishes formal statements from their use in the paper.
 
-The finite ground type in the article is represented by a type of coordinates. A point is a finite subset and a polynomial is represented by its coefficient function into ZMod 2. Evaluation sums the coefficients over the powerset of a point. A bound means every coefficient of higher cardinality is zero. The Full predicate is injectivity expressed via a trivial kernel. The proofs of the selected-color kernels even allow infinite ground types when points are finite subsets.
+## Lean 4
 
-## Revised manuscript
+The coefficient representation in [LocalRank.lean](lean/LocalRank.lean) uses a finite subset for each point and each monomial. Evaluation adds the coefficients over all subsets of the point in the field `ZMod 2`. A degree bound requires all higher coefficients to vanish.
 
-The [10-page note](note/Streaming-AI-short.pdf) contains the full mathematical proof. The [Lean file](lean/LocalRank.lean) uses the namespace `LocalRank`. It proves the following components.
-
-| Statement | Main declarations | What is checked |
+| Manuscript | Main declarations | Scope |
 | --- | --- | --- |
-| Section 3, Lemma 2 | `small_zero`, `on_layer`, `paired_kernel`, `paired_opposite_full` | The selected-color coefficients are supported on collision indices. The opposite color has trivial kernel by the complemented ball when $n\ge2d+2$. |
-| Section 4, Lemma 3 | `concrete`, `Slots.kernel`, `Slots.full_iff` | The four points for each index satisfy the incidence conditions of `Slots`. The residual coefficients of the first color are exactly those permitted by the intersection. Use $k=d-1$. |
-| Section 4, change of basis | `eval_flip`, `flip_bound`, `flip_involutive`, `flip_add` | Flipping every bit acts by an additive involution on coefficients, respects evaluation and preserves the degree bound. |
-| Section 4, other color | `Slots.opposite_selected`, `concrete_opposite_kernel`, `Slots.both_full_iff` | The unselected color in flipped coordinates has the same incidences with the players exchanged. This gives the opposite coefficient description and a criterion for both colors to have trivial kernel. |
-| Section 7, equation (4) | `Coloring.coverage`, `Coloring.weighted_bound` | If each index specifies at most $k$ compatible owners, at least a $2^{-k}$ fraction of colorings respect that index. A per-coloring bound on the sum of retained nonnegative weights gives a bound on the full sum with factor $2^k$. Take $k=2tq$ and the squared acceptance gaps as weights. |
+| Section 3, Lemma 3 and Corollary 4 | `LocalRank.Layer.kernel`, `full_iff`, `index` in [Layer.lean](lean/Layer.lean) | For arbitrary finite index sets, both anchors, all data rows, the unaffected probes and the new parity row give the stated scalar kernel. The coordinate version is obtained by taking a unit vector for the query. |
+| Section 5, Lemma 7 | `paired_kernel`, `paired_opposite_full`, `paired_dimensions`, `paired_exact` | The paired construction has nullities equal to the number of collision indices and zero. Any nonempty intersection gives immunity exactly $d$. |
+| Section 5, Lemma 8 | `concrete`, `Slots.kernel`, `Slots.opposite_selected`, `concrete_opposite_kernel`, `Slots.both_full_iff` | The incidence construction and the coefficient descriptions in both colors, including the reversed incidence system obtained by flipping the cube. |
+| Section 5, dimensions and balance | `Slots.dimensions`, `Slots.balanced`, `Slots.exact_immunity` in [Consequences.lean](lean/Consequences.lean) | Under the high-row sizes and $n=2d+1$, both kernel dimensions equal the cardinality of the intersection, the size of the selected set doubled is $2^n$, and immunity equals $d$ at any collision. |
+| Section 5, general definitions | `space`, `nullity`, `free_dimension`, `flip_nullity`, `ai_gt` | Nullity is Mathlib's `Module.finrank` of the coefficient submodule. Linear equivalences transfer the dimensions. Immunity is the least degree with a witness on either color. Both kernels are trivial exactly when immunity exceeds the cutoff. |
+| Section 8, averaging | `Coloring.coverage`, `Coloring.weighted_bound` | Given compatible prescriptions and a per-coloring budget, the sum of retained weights controls the total weight, without independence across indices. |
 
-**Scope.** The Lean statements describe coefficients. The dimension and index counts and the exact-immunity promise are derived in the paper. No Lean declaration proves the information bound, the affine placement probabilities, the streaming simulation, its per-coloring budget or the combination of scales. Theorem 1 and the fixed-order indexing argument are not formalized end to end.
+The Lean proofs do not assemble the active layers of Section 3 into the entire polynomial space. They also leave the combinatorial counts of available indices, asymptotic estimates, entropy arguments, affine placement probabilities, protocol simulations, rank transfer and streaming theorems to the manuscript. No end-to-end formal proof of Theorems 1, 2 or 12 is claimed.
 
-## Earlier manuscript
+[Audit.lean](lean/Audit.lean) reports dependencies for the named results. [Replay.lean](lean/Replay.lean) imports the dependencies of each module, replays its local declarations and checks that the named targets were present. It rejects theorem dependencies outside propositional extensionality, classical choice and quotient soundness. The [log](logs/lean.txt) includes generated helper declarations. The historical development is independent of this audit.
 
-The [14-page version](paper/Streaming-AI.pdf) gives a different proof of the opposite nullity by self-duality. That argument and its original schedule bounds are on paper. For its Section 9, `Mask.first_stop` and `Mask.monochromatic` prove the first-stop identity and a nonempty monochromatic product under the closure hypotheses in the source. The degree, time, tape and circuit analyses in Sections 9–11 are paper proofs.
+## Finite checks
 
-## Replay
+- [Layers](checks/layers.py) checks both matrix ranks and the degree promise on 13,868 queries, including the zero parity vector. Small systems are exhaustive, with seeded samples at larger sizes. A separate six-cut example enumerates 7,800 posterior column distributions under data-dependent locations. It checks the character identity with rational arithmetic and entropy estimates with floating-point tolerance. [Output](logs/layers.txt)
+- [Rank transfer](checks/transfer.py) enumerates 60,504 low-dimensional matrix lifts, checks their exact conditional law, and checks 772 padded systems. It also tests ownership and the variation estimate on all 6,561 maps from eight points to three classes. [Output](logs/transfer.txt)
+- [Rank regressions](checks/regression.py) compute both evaluation ranks by binary elimination on 1,053,312 pairs and include historical regression cases. Six small sizes are exhaustive. [Output](logs/regression.txt)
+- [Placement](checks/placement.py) checks every midpoint cut of the three-dimensional cube against 1,344 affine frames. [Output](logs/placement.txt)
+- [Averaging](checks/averaging.py) covers seven base words and 65,536 assignments of two groups to four chunks. For each distinct compatible prescription it tests all 16 colorings. [Output](logs/averaging.txt)
 
-The audit is scoped to local declarations. Compilation is followed by an explicit replay from the direct imports, with a dependency check on every replayed theorem. The allowlist contains propext, Classical.choice and Quot.sound. Reference output is in [logs/lean.txt](logs/lean.txt). The declaration count includes automatically generated helpers and is not a count of independent mathematical results.
+These tests can expose finite counterexamples. They cannot prove the asymptotic bounds.
 
-## Finite evidence
+## Source and build checks
 
-The [rank suite](checks/regression.py) builds monomial rows directly and computes both nullities without using the proof's triangular reduction. It checks the exact defect on disjoint and overlapping inputs, balance at the odd threshold, and absence of lower-degree witnesses at defect one. It exhausts six small parameter pairs. Three larger parameter pairs use a fixed pseudo-random sample. The largest exhaustive case has 1,048,576 pairs. The suite also checks affine transformations on a subset of cases, local restrictions of mask recurrences, and majority controls.
-
-The [placement suite](checks/placement.py) checks each of 70 midpoint cuts against 1,344 affine frames at n=3. Its minimum separation probability is 1/14. It also verifies the finite algebra in the estimates for a range of n and p. The [averaging suite](checks/averaging.py) checks conflicts and first successful scales on seven address words, including omitted and repeated addresses. It exhausts the 65,536 assignments of two four-address groups to four chunks, merging assignments with identical compatible prescriptions. For each resulting prescription it enumerates all 16 colorings with exact rational weights. These experiments are finite checks.
-
-[Rank output](logs/regression.txt) · [Placement output](logs/placement.txt) · [Averaging output](logs/averaging.txt)
+[check_paper.py](scripts/check_paper.py) checks the source ZIP, PDF markers, bibliography keys and cross-reference labels. [build_paper.sh](scripts/build_paper.sh) runs pdfLaTeX and BibTeX and checks the final log. Neither script checks the mathematics. The CI workflow also validates SHA-256 checksums and compares the finite test outputs with their recorded logs.

@@ -1,9 +1,15 @@
 name = "LocalRank"
 version = "0.1.0"
-defaultTargets = ["LocalRank"]
+defaultTargets = ["LocalRank", "Consequences", "Layer"]
 
 [[lean_lib]]
 name = "LocalRank"
+
+[[lean_lib]]
+name = "Consequences"
+
+[[lean_lib]]
+name = "Layer"
 
 [[require]]
 name = "mathlib"

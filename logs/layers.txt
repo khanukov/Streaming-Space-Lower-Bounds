@@ -1,0 +1,2 @@
+Data layers: degrees 1, 2, 3, default tables and 13868 parity queries passed
+Conditional parity: 6 cuts including both endpoints, 7800 posterior column laws passed

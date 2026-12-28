@@ -11,10 +11,10 @@ Possible cross-list
 cs.DS
 
 Abstract
-A stream supplies a binary label for each row of a known Reed-Muller evaluation matrix. We ask whether both label classes have full column rank. For a Boolean truth table on $n$ variables, this is the test $\mathrm{AI}(f)>d$ for algebraic immunity. If $1\le d<n/2$, a randomized algorithm with $S$ bits of state, worst-case error $\varepsilon<1/2$ and $p$ passes over one input-independent order satisfies $p(S+1)=\Omega\!\left(\frac{\gamma^2}{(1+\log(1/\gamma))^2}\binom{n}{d}\right), \qquad \gamma=1-2\varepsilon$. The order may itself be random. For odd $n$ at $d=(n-1)/2$, balanced tables alone require $\Omega_\varepsilon(2^n/\sqrt n)$ bits in one pass. This holds even for detecting a rank defect of one. We encode set disjointness by local exchanges of evaluation rows. At the self-dual threshold four addresses per coordinate suffice to preserve balance and realize the exact intersection size as the nullity in both colors. We then average a communication bound over random colorings of contiguous chunks of the stream at several scales. The same proof applies to schedules with bounded read multiplicity.
+A binary stream labels the rows of a fixed Reed-Muller evaluation matrix. We ask whether both label classes have full column rank, equivalently whether the algebraic immunity of an $n$-variable Boolean function exceeds $d$. For every fixed $d\ge 1$ and fixed error below one half, the one-pass space complexity is $\Theta_{d,\varepsilon}(n^{d+1})$ bits. The order may have any distribution independent of the labels. The lower bound holds even for detecting a rank defect of one. We encode a matrix in each of many layers and change at most two labels to query a column parity. An entropy argument recovers the information cost of the rows already seen, even though their locations depend on their values. For $1\le d<n/2$, $p$ passes over one input-independent permutation require $p(S+1)=\Omega_\varepsilon(\binom{n}{d})$, where $S$ is the number of state bits. This gives $\Omega_\varepsilon(2^n/\sqrt n)$ bits in one pass on balanced inputs at $n=2d+1$. We also prove bounds for bounded read multiplicity and show $p(S+1)=\Omega_\varepsilon(n^2)$ for repeated permutations at $d=1$.
 
 Comments
-10 pages. Lean 4 proofs for both color kernels and the finite coloring estimate, together with scripts, are available at https://github.com/khanukov/Streaming-Space-Lower-Bounds
+13 pages. Proofs of selected algebraic statements in Lean 4 and reproducibility files are available at https://github.com/khanukov/Streaming-Space-Lower-Bounds
 
 Keywords
-algebraic immunity, Reed-Muller codes, data streams, communication complexity
+algebraic immunity, Reed-Muller codes, data streams, rank, communication complexity
