@@ -63,6 +63,8 @@ def check_bundle(folder, stem, archived=False):
         proof = (ROOT / 'PROOF.md').read_text()
         require('tex-sha256 '+sha256(tex_bytes).hexdigest() in proof, 'Regenerate PROOF.md')
         require('Revision '+rev+' ' in proof, 'Check Markdown revision')
+        require(proof.startswith('# '+title+'\n'), 'Check proof title')
+        require('### Lemma 7a' in proof and '### Lemma 7b' in proof, 'Missing transfer lemmas')
         require('TODO' not in tex and 'FIXME' not in tex, 'Unresolved placeholder')
     require('AI Disclosure' in tex, 'Missing disclosure')
     pdf = (path / f'{stem}.pdf').read_bytes()

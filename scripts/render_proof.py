@@ -32,7 +32,7 @@ def cite(m):
 doc = re.sub(r'\\cite(?:\[([^]]*)\])?\{([^}]+)\}', cite, doc)
 doc = re.sub(r'\\href\{([^}]+)\}\{\\texttt\{([^}]+)\}\}', r'[\2](\1)', doc)
 doc = re.sub(r'\\begingroup.*?\\endgroup', r'## References\n\n'
-             r'See the [numbered list](note/Streaming-AI-short.pdf#page=22) and [BibTeX database](note/references.bib).',
+             r'See the [numbered list](note/Streaming-AI-short.pdf) and [BibTeX database](note/references.bib).',
              doc, flags=re.S)
 doc = re.sub(r'\\emph\{([^}]+)\}', r'*\1*', doc)
 doc = re.sub(r'\\lab\{([^}]+)\}', r'\n\n#### \1\n\n', doc)
@@ -42,14 +42,14 @@ doc = doc.replace(r'\end{proof}', '\n\n').replace(r'\hfill\qedsymbol', '')
 
 
 def thm(m):
-    name = m[1].capitalize() + ' ' + numbers[m[3]]
+    name = ('Lemma' if m[1] == 'transferlemma' else m[1].capitalize()) + ' ' + numbers[m[3]]
     return '\n\n### ' + name + (' ('+m[2]+')' if m[2] else '') + '\n\n'
 
 
-types = 'theorem|lemma|corollary|proposition'
+types = 'theorem|lemma|corollary|proposition|transferlemma'
 doc = re.sub(r'\\begin\{('+types+r')\}(?:\[([^]]+)\])?\\label\{(\w+)\}', thm, doc)
 doc = re.sub(r'\\end\{(?:'+types+r')\}', '\n\n', doc)
-doc = doc.replace(r'\section*{AI Disclosure}', '## AI Disclosure')
+doc = doc.replace(r'\section*{AI Disclosure}', '## AI Disclosure\n')
 sec = sub = 0
 body = []
 for line in doc.splitlines():
@@ -69,11 +69,21 @@ for line in doc.splitlines():
         line = ('### ' if sub else '## ') + num + '. ' + heading[2] + '\n'
     body.append(line)
 doc = '\n'.join(body)
-table = doc.split(r'\toprule')[1].split(r'\bottomrule')[0].strip()
-table = table.replace(r'\midrule', '| --- | --- | --- | --- | --- |')
-table = '\n'.join('| '+row[:-2].replace(' & ', ' | ')+' |' if row.endswith(r'\\') else row
-                  for row in table.splitlines())
-doc = re.sub(r'\\begin\{center\}.*?\\end\{center\}', lambda m: '\n\n'+table+'\n\n', doc, flags=re.S)
+def tabular(match):
+    table = match[0].split(r'\toprule')[1].split(r'\bottomrule')[0].strip()
+    width = table.splitlines()[0].count(' & ')+1
+    rows = []
+    for row in table.splitlines():
+        if row == r'\midrule':
+            rows.append('|'+ ' --- |'*width)
+            continue
+        if not row.endswith(r'\\') or row.count(' & ')+1 != width:
+            raise SystemExit('Unexpected TeX table row '+row)
+        rows.append('| '+row[:-2].replace(' & ', ' | ')+' |')
+    return '\n\n'+'\n'.join(rows)+'\n\n'
+
+
+doc = re.sub(r'\\begin\{center\}.*?\\end\{center\}', tabular, doc, flags=re.S)
 doc = doc.replace(r'\begin{itemize}', '\n').replace(r'\end{itemize}', '\n\n').replace(r'\item ', '- ')
 doc = re.sub(r'(?<!\\)\\\[(.*?)\\\]', lambda m: '\n\n$$\n'+m[1].strip()+'\n$$\n\n',
              doc, flags=re.S)
@@ -120,11 +130,13 @@ for expr in re.findall(r'\$\$(.*?)\$\$|\$([^$]+)\$',doc,re.S):
         raise SystemExit('Unbalanced braces in '+clean)
 if re.search(r'\\(?:ref|cite|label|lab|eqref|section|appendix|item)\b', doc):
     raise SystemExit('Unrendered LaTeX command')
+if re.search(r'\\(?:begin|end)\{(?:transferlemma|tabular|center)\}',doc):
+    raise SystemExit('Unrendered table or transfer lemma')
 if doc.count(r'\tag{') != len(re.findall(r'\{equation\.\d+\}', aux)):
     raise SystemExit('Check equation numbering')
-header = """# Streaming Space Lower Bounds for Algebraic Immunity
+header = """# Streaming Space Lower Bounds for Algebraic Immunity and a Direct Sum for Matrix Rank
 
-**Dmitry Khanukov** · Revision 4 · 27 December 2026
+**Dmitry Khanukov** · Revision 5 · 28 December 2026
 
 [Typeset article](note/Streaming-AI-short.pdf) · [Source](note/Streaming-AI-short.tex) · [Formalization map](VERIFICATION.md)
 

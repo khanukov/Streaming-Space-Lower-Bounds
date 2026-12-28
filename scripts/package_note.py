@@ -24,6 +24,6 @@ if __name__ == '__main__':
     copyfile(source / 'main.pdf', target / 'Streaming-AI-short.pdf')
     with ZipFile(target / 'Streaming-AI-short-arXiv.zip', 'w') as z:
         for name in ('main.tex', 'references.bib'):
-            entry = ZipInfo(name, date_time=(2026, 12, 27, 0, 0, 0))
+            entry = ZipInfo(name, date_time=(2026, 12, 28, 0, 0, 0))
             entry.external_attr = 0o100644 << 16
             z.writestr(entry, (source / name).read_bytes(), compress_type=ZIP_DEFLATED)

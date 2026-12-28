@@ -1,0 +1,10 @@
+GF(2) - all 16 order-two characters, rank counts and scalar tests passed
+GF(3) - all 81 order-two characters, rank counts and scalar tests passed
+GF(4) - all 256 order-two characters, rank counts and scalar tests passed
+GF(5) - all 625 order-two characters, rank counts and scalar tests passed
+Signed interpolation with the manuscript spacing: 72 parameter triples
+Uniform pair selection, signed reweighting and second moments: 4356 flag patterns
+Joint law of selected pairs and padding tuples: 6912 ordered outcomes
+Single trial budget for a list of sums: 20 exact binomial tails
+Central exchange with three collisions at d=2: nullities (1,1)
+Appendix A threshold and binomial constants: 125 boundary cases

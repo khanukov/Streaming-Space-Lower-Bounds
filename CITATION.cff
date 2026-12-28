@@ -3,17 +3,17 @@ message: "Please cite the accompanying manuscript and identify the version used.
 type: software
 repository-code: "https://github.com/khanukov/Streaming-Space-Lower-Bounds"
 license: MIT
-title: "Verification material for Streaming Space Lower Bounds for Algebraic Immunity"
-version: "1.0.0-rc4"
+title: "Verification material for Streaming Space Lower Bounds for Algebraic Immunity and a Direct Sum for Matrix Rank"
+version: "1.0.0-rc5"
 authors:
   - family-names: "Khanukov"
     given-names: "Dmitry"
 preferred-citation:
   type: unpublished
-  title: "Streaming Space Lower Bounds for Algebraic Immunity"
+  title: "Streaming Space Lower Bounds for Algebraic Immunity and a Direct Sum for Matrix Rank"
   year: 2026
   authors:
     - family-names: "Khanukov"
       given-names: "Dmitry"
   url: "https://github.com/khanukov/Streaming-Space-Lower-Bounds/blob/main/note/Streaming-AI-short.pdf"
-  notes: "Research manuscript, revision 4, 27 December 2026"
+  notes: "Research manuscript, revision 5, 28 December 2026"

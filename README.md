@@ -1,6 +1,6 @@
-# Streaming Space Lower Bounds for Algebraic Immunity
+# Streaming Space Lower Bounds for Algebraic Immunity and a Direct Sum for Matrix Rank
 
-**Dmitry Khanukov** · Research preprint · Revision 4 · 27 December 2026
+**Dmitry Khanukov** · Research preprint · Revision 5 · 28 December 2026
 
 [Read the paper](note/Streaming-AI-short.pdf) · [Full proofs on GitHub](PROOF.md) · [Source ZIP](note/Streaming-AI-short-arXiv.zip) · [Verification map](VERIFICATION.md)
 
@@ -20,9 +20,15 @@ For each fixed positive degree the one-pass space complexity is **$\Theta_{d,\va
 - At $n=2d+1$ the inputs may be balanced, with either both ranks full or both deficient by one. The bound is $\Omega_\varepsilon(N/\sqrt n)$ on the product, leaving a factor of order $\sqrt n$ in one pass.
 - For changing orders, let a base word containing each address at most $q$ times be repeated $r$ times. Away from the central case the bound becomes $4^q q^3 r(S+1)=\Omega_\varepsilon((n/d)\binom{n}{d})$. The exponent of $q$ drops from three to two when $n/d\ge C_\varepsilon q$. The central version has $16^q q^2$ in place of $4^q q^3$. Adaptive schedules are outside this model.
 
+## Reading the proofs
+
+**For repeated orders** use Sections 3 and 4 plus the local constructions in Sections 5–7. Section 8 is needed only for the stronger bounded-read bounds. Writing $\gamma=1-2\varepsilon$ and $J=\lceil\log_2(4/\gamma)\rceil$, the repeated-order lower bound has an absolute constant times $\gamma^2/(J+1)^3$. When $n/d\ge 2^{19}(J+1)$ the proof gives a factor $\gamma^2$.
+
+**For the separate communication problem** read Section 3 and the elementary disjointness estimate in Section 6. Theorem 5 separates the known single-sum rank results from the cost of testing a list of sums. The case of smaller rank zero uses a constant-bit one-sided equality test.
+
 ## Two ingredients
 
-**One low rank among many sums.** Alice and Bob each hold $M$ binary square matrices. In Theorem 5 they must distinguish all corresponding sums having rank $R$ from one having rank $m<R$ and the rest rank $R$. For $R\ge2$ and fixed error strictly between zero and one half, the public-coin communication cost is $\Theta_\varepsilon(M(1+m^2))$. The proof charges information on the distribution where every sum is full rank in the smaller embedded instance. Sections 4 and 8 handle the dependence of a row's location on its entries.
+**One low rank among many sums.** Alice and Bob each hold $M$ square matrices over an arbitrary finite field of order $Q$. In Theorem 5 they must distinguish all corresponding sums having rank $R$ from one having rank $m<R$ and the rest rank $R$. For $R\ge2$ and fixed error strictly between zero and one half, the public-coin communication cost is $\Theta_\varepsilon(M(1+m^2\log Q))$. The proof charges information on the distribution where every sum is full rank in the smaller embedded instance. The constants are uniform in the field size. For variable positive error a single budget of $64(M+\lceil\log(1/\varepsilon)\rceil)$ trials suffices. Sections 4 and 8 use the binary case and handle the dependence of a row's location on its entries.
 
 **Triangular exchanges.** Theorem 11 gives exactly $\binom{2d}{d}/2$ groups for triangular exchanges from the central Hamming ball. For $n=11$ the [certificate](checks/central-11.csv) lists 126 groups on 504 distinct addresses. The optimum applies to the stated exchange construction. The original construction of Lemma 10 retains the exact defect at arbitrary intersection sizes.
 
@@ -30,13 +36,13 @@ For each fixed positive degree the one-pass space complexity is **$\Theta_{d,\va
 
 | Material | Files |
 | --- | --- |
-| Current article | [PDF, 23 pages](note/Streaming-AI-short.pdf), [LaTeX](note/Streaming-AI-short.tex), [20 references](note/references.bib) |
+| Current article | [PDF, 28 pages](note/Streaming-AI-short.pdf), [LaTeX](note/Streaming-AI-short.tex), [22 references](note/references.bib) |
 | Preprint preparation | [pdfLaTeX and BibTeX archive](note/Streaming-AI-short-arXiv.zip), [metadata](note/arXiv-metadata.txt) |
 | Lean 4 | [Local kernels](lean/LocalRank.lean), [dimensions and immunity](lean/Consequences.lean), [one-pass equations](lean/Layer.lean), [matrix transfer](lean/Transfer.lean) |
 | Reproduction | [Scope of checks](VERIFICATION.md), [test suites](checks/), [logs](logs/), [GitHub Actions](.github/workflows/verify.yml) |
 | Citation | [CITATION.cff](CITATION.cff), [BibTeX](note/cite-this-work.bib) |
 
-The complete proofs are in the paper. Lean checks selected algebraic and averaging statements. Information theory, probability, the protocol simulations and the streaming theorems remain paper proofs. See the final AI Disclosure for the role of AI tools. The [previous revision](https://github.com/khanukov/Streaming-Space-Lower-Bounds/tree/6454c9f900c2e77b2bd0551e470a7146c94ae577) is available for comparison. The current article keeps the existing filenames for stable links.
+The complete proofs are in the paper. Lean checks selected algebraic and averaging statements. Information theory, probability, the protocol simulations and the streaming theorems remain paper proofs. See the final AI Disclosure for the role of AI tools. The [previous revision](https://github.com/khanukov/Streaming-Space-Lower-Bounds/tree/53954e16e61f4295b8d7c8861e80ec5e36096efc) is available for comparison. Revision 5 adds the finite-field direct sum and explicit error dependence. It keeps the earlier filenames for stable links.
 
 ## Build and check
 
@@ -58,6 +64,7 @@ bash verify.sh
 The second command builds the Lean modules, audits axioms, replays the proofs and runs the Python checks. The finite suites use the Python standard library and can also be run individually.
 
 ~~~sh
+python3 -B checks/revision.py
 python3 -B checks/strengthened.py
 python3 -B checks/certificate.py
 python3 -B checks/layers.py

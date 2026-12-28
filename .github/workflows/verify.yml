@@ -35,6 +35,8 @@ jobs:
         shell: bash
       - run: python3 -B checks/certificate.py | diff -u logs/certificate.txt -
         shell: bash
+      - run: python3 -B checks/revision.py | diff -u logs/revision.txt -
+        shell: bash
   kernel:
     name: Lean build and kernel replay
     runs-on: ubuntu-24.04
@@ -81,3 +83,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended lmodern
       - run: bash scripts/build_paper.sh
+      - name: Compare the generated proof text
+        run: |
+          python3 -B scripts/render_proof.py
+          git diff --exit-code -- PROOF.md

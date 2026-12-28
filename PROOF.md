@@ -1,80 +1,128 @@
-# Streaming Space Lower Bounds for Algebraic Immunity
+# Streaming Space Lower Bounds for Algebraic Immunity and a Direct Sum for Matrix Rank
 
-**Dmitry Khanukov** · Revision 4 · 27 December 2026
+**Dmitry Khanukov** · Revision 5 · 28 December 2026
 
 [Typeset article](note/Streaming-AI-short.pdf) · [Source](note/Streaming-AI-short.tex) · [Formalization map](VERIFICATION.md)
 
 ## Abstract
 
-<!-- tex-sha256 b650faa8784f614cc74ffd7e72ae363d302cf100174a6c2c9baed149c27ab132 -->
+<!-- tex-sha256 7572ab213876955e156e65e969ab384608729dc36fc3a16dad3f2db0f29bc26d -->
 
-A stream labels every row of a known binary Reed–Muller evaluation matrix.
-Deciding whether both classes span is equivalent to testing whether the
-algebraic immunity of a Boolean function exceeds $d$. For $1\le d<n/2$,
-$p$ passes over the same permutation with $S$ state bits require
-$p(S+1)=\Omega_\varepsilon((n/d)\binom{n}{d})$ at fixed worst-case error $\varepsilon<1/2$.
-The permutation may have any input-independent distribution. For fixed
-positive degree the one-pass complexity is therefore
-$\Theta_{d,\varepsilon}(n^{d+1})$ bits. A deterministic algorithm attains this
-bound with polynomial time per observation.
+A stream labels each row of a known binary Reed–Muller evaluation matrix.
+Deciding whether both classes span tests whether the algebraic immunity
+of an $n$-variable Boolean function exceeds $d$. For $1\le d<n/2$,
+$p$ passes in the same order with $S$ state bits require
+$p(S+1)=\Omega_\varepsilon((n/d)\binom{n}{d})$ at fixed worst-case error
+$\varepsilon<1/2$. The order can be drawn from any distribution independent
+of the labels. For fixed positive $d$ the one-pass complexity is
+$\Theta_{d,\varepsilon}(n^{d+1})$ bits, attained by a deterministic algorithm
+with polynomial time per label. At $n=2d+1$ the lower bound holds on
+balanced inputs and leaves a factor of order $\sqrt n$. We give separate
+bounds for changing orders and determine the exact capacity of a
+triangular exchange construction at the central degree.
 
-We also determine the two-party communication cost of distinguishing $M$ binary
-matrix sums of rank $R$ from one of rank $m<R$ and the others of
-rank $R$. For $R\ge2$ and fixed error strictly between zero and one half the cost is
-$\Theta(M(1+m^2))$ bits. A sampling argument transfers the lower bound to a stream in
-which a row's values determine its address. At $n=2d+1$ the lower bound
-holds for balanced tables and a defect of one in each class. We determine
-the maximum size of a triangular exchange construction for this case.
-We also give bounds for schedules with bounded read multiplicity.
+We also determine the two-party communication cost of testing $M$ sums
+of matrices over a field of order $Q$. All sums have rank $R$, or
+exactly one has rank $m<R$ and the others have rank $R$. For $R\ge2$
+and fixed error strictly between zero and one half the cost is
+$\Theta(M(1+m^2\log Q))$ bits. The lower bound charges information on
+full-rank inputs alone in an embedded problem. A sampling argument
+transfers the binary case to a stream where the entries of a row
+determine its location.
 
 ## 1. Introduction
 
-Given a code and a partition of its coordinates, does each part separately
-determine every codeword? For a linear code this asks whether both parts
-span the row matroid of an evaluation matrix. The rows and their addresses
-are known in advance. A stream reveals a single label at each address.
-The question is how much information about previous labels must survive
-until the end of the stream.
+Suppose two receivers see complementary sets of coordinates of a linear
+codeword. Can each receiver recover the whole codeword, whatever its
+value? The answer depends only on the erasure pattern. The generator
+matrix can be fixed long before the pattern is known. With one bit per
+coordinate identifying the receiver, the task is to check that each
+class spans the row matroid of the transposed generator matrix.
 
-For binary Reed–Muller codes the same question has a second formulation.
-A truth table partitions the Boolean cube into two classes. If a nonzero
-low-degree polynomial vanishes on one of them, its values there agree
-with the zero polynomial. The least such degree is the algebraic immunity
-of the function [4](note/references.bib). Efficient offline algorithms are
-known [8](note/references.bib). The streaming problem isolates the cost of retaining
-enough information to decide the threshold, even with unrestricted
-computation and a choice of read order.
+This model separates the cost of processing labels from that of storing
+a matrix. If the ground set of a represented matroid is known, an
+independent subset of each class suffices. Storing an element by its
+address takes only $\log N$ bits on a ground set of size $N$. As a point
+of comparison, connectivity asks whether an edge set spans a graphic
+matroid. Sun and Woodruff [22](note/references.bib) give a tight $\Omega(v\log v)$
+bound on $v$ vertices for insertion streams. Our stream visits an entire
+known ground set in a prescribed order, including positions whose label
+excludes them from the first class. Both classes must span. A lower bound
+for insertions in an adversarial order need not apply here.
 
-An independent subset of each class suffices. Each row can be stored by
-its $n$-bit address. At fixed degree we show that this elementary
-representation has optimal space up to a constant. The lower bound
-persists as a pass–space product when a random order is reused. Even
-a single lost dimension must be detectable. Conversely, the same asymptotic lower bound holds
-for a prescribed linear rank defect.
+For a binary Reed–Muller code the coordinate labels are the truth table
+of a Boolean function. The two restrictions are determining sets precisely
+when the algebraic immunity of the function exceeds the degree cutoff.
+This gives a streaming problem associated with a familiar offline
+invariant [5, 9](note/references.bib). At every fixed positive degree our lower bound
+matches the space for storing basis addresses in one pass. It also gives
+a pass–space product lower bound when the order is reused.
 
-#### Why a rank lower bound needs a transfer
+#### Which orders are covered
 
-For an explicit matrix, one can give some rows to Alice and the rest
-to Bob. Here a matrix row is encoded by marking one of many possible
-positions. Its values determine where it will be read. A reduction that
-first fixes the algorithm's random tape and then selects a difficult table
-for that tape need not preserve worst-case error. We encode many matrices,
-use additional coordinates to choose row locations, and compare the
-simulation with a table law independent of the tape. In every full-rank
-layer the simulation has the exact reference law after averaging the
-location choices. Only a single defective layer can contribute to the
-error of this comparison.
+One may scan a table in storage order, choose a permutation in advance,
+or shuffle once and reuse the shuffle. We allow every distribution on
+permutations independent of the labels, including a point mass and the
+uniform distribution. For different preselected orders in successive
+passes we treat the concatenation as a single word. The bound then
+depends exponentially on the number of reads per address. Under
+independent chunk colors a row seen in $q$ different chunks belongs
+exclusively to a specified party with probability $2^{-q}$. Reusing
+the order reuses those same colors. A new order can introduce new
+constraints on every pass. This loss describes the simulation. We do
+not know whether changing orders gives a comparable algorithmic saving.
+With adaptive reads even the cut into chunks may depend on labels, so
+the independence used to place a hard table is lost.
 
-#### Organization
+#### A direct sum for matrix rank
 
-Section 2 gives the statements and the deterministic upper
-bound. Section 3 proves an information bound for rank on
-full inputs and a direct sum. Section 4 transfers it when
-enough rows are available. Sections 5–7 treat
-disjointness and the central degree. Section 8 completes
-the bounded-read analysis when few rows are available. Appendices
-A–B give shorter one-pass proofs with explicit
-constants.
+Sherstov and Storozhenko [19, Theorems 1.1 and 1.2](note/references.bib) determine the
+cost of distinguishing two ranks of a single sum over any finite field.
+Li et al. [16](note/references.bib) study, among other questions, a single sum with
+many contributors. In Theorem 5 two parties contribute to
+*many* sums. Only one may have low rank, and one output bit
+suffices. A bound for one sum does not specify the information spent
+on blocks that have the high rank.
+
+We adapt the rank interpolation method of [19](note/references.bib). The key estimate,
+Lemma 4, bounds internal information on a specified
+full-rank law even when the protocol is only required to be accurate
+on average under each of two laws. The proof clips the two likelihood
+factors of each transcript and measures the discarded mass on full
+inputs. The direct sum uses the embedding of [10, Lemma 15](note/references.bib).
+Section 3 gives a self-contained argument without any
+dependence on the number of rounds or an additive logarithm of the
+communication cost.
+
+#### Why a transfer is needed
+
+The values in a matrix row determine the address at which it is
+encoded. For a randomized order it would be invalid to choose the
+difficult table after fixing the algorithm's coins. We add coordinates
+that vary the location of a row without changing its linear constraint.
+A rule for sampling these coordinates reproduces the reference law
+exactly in every full layer. Thus only the defective layer can contribute
+error to the main comparison.
+
+#### At the central degree
+
+Both classes must be bases whenever both span. We use exchanges from
+the Hamming ball, whose coefficient matrix was studied in [15](note/references.bib).
+Theorem 11 determines the largest triangular family of such
+exchanges. The upper bound encodes binary carries as intersections of
+sets and uses the skew set-pair bound [18](note/references.bib). A recursive ordering
+of adjacent layers attains it.
+
+#### Reading guide
+
+Section 2 states the results, compares space bounds and
+gives a deterministic algorithm. Section 3 can be read
+independently for the rank problem, with the elementary communication
+estimate in Section 6 for small parameters.
+Sections 4–8 prove the streaming bounds.
+Appendix A gives a separate one-pass argument with an explicit
+constant using parity queries. Appendix B gives shorter
+indexing bounds when a fixed permutation is known.
 
 ## 2. Model and results
 
@@ -103,50 +151,90 @@ matrix in increasing order of weight. Any invertible affine map preserves
 the degree filtration in both directions. In particular, the complemented
 ball also has full rank [1](note/references.bib).
 
-### Theorem 1 (Space and passes)
+### Theorem 1 (Repeated order and bounded reads)
 
-Let $1\le d<n/2$ and fix worst-case error $0\le\varepsilon<1/2$.
-Write $B=\binom{n}{d}$ and $x=n/d$. For one permutation repeated $p$ times,
+Let $1\le d<n/2$ and $0\le\varepsilon<1/2$. Put
+$B_d=\binom{n}{d}$, $x=n/d$, $\gamma=1-2\varepsilon$ and
+$J=\lceil\log(4/\gamma)\rceil$. For $p$ passes in the same order,
+where the permutation may be chosen randomly and independently of the
+input,
 
 $$
-p(S+1)=\Omega_\varepsilon(xB).\tag{1}
+p(S+1)=\Omega\left(\frac{\gamma^2}{(J+1)^3}x B_d\right).\tag{1}
 $$
 
 A deterministic algorithm uses $O(K\log(eN/K))$ bits in one pass
-and polynomial time in $n,K$ per label. For each fixed $d\ge1$ the
-one-pass space complexity is $\Theta_{d,\varepsilon}(n^{d+1})$ bits.
+and polynomial time in $n,K$ per label. For fixed $d\ge1$ and fixed
+error the one-pass complexity is $\Theta_{d,\varepsilon}(n^{d+1})$ bits.
 
-More generally, for a word of read multiplicity $q$ repeated $r$ times,
-there is a constant $C_\varepsilon$ such that
-
-$$
-4^q q^2 r(S+1)=\Omega_\varepsilon(xB) \qquad  (x\ge C_\varepsilon q),\tag{2}
-$$
+For a word of read multiplicity $q$ repeated $r$ times, take
+$C_\varepsilon=32(2+\lceil\log(256/\gamma)\rceil)$. Then
 
 $$
-4^q q^3 r(S+1)=\Omega_\varepsilon(xB) \qquad  (n\ge2d+2),\tag{3}
+4^q q^2 r(S+1)=\Omega\left(\frac{\gamma^3}{(J+1)^2}xB_d\right) \qquad  (x\ge C_\varepsilon q),\tag{2}
 $$
 
 $$
-16^q q^2 r(S+1)=\Omega_\varepsilon(B) \qquad  (n=2d+1).\tag{4}
+4^q q^3 r(S+1)=\Omega\left(\frac{\gamma^3}{(J+1)^2}xB_d\right) \qquad  (n\ge2d+2),\tag{3}
 $$
 
-For every lower bound it suffices to distinguish nullities $(0,0)$
-from $(1,0)$ when $n\ge2d+2$, or $(1,1)$ when $n=2d+1$. In the
-central case all inputs can be balanced. In either case the negative
-instances have $\mathrm{AI}(f)=d$.
+$$
+16^q q^2 r(S+1)=\Omega\left(\frac{\gamma^2}{(J+1)^2}B_d\right) \qquad  (n=2d+1).\tag{4}
+$$
+
+All four lower bounds have absolute implied constants. They hold
+already for distinguishing nullities $(0,0)$ from $(1,0)$ when
+$n\ge2d+2$ or $(1,1)$ when $n=2d+1$. In the central case the tables
+can be balanced. In each case the negative instances have $\mathrm{AI}(f)=d$.
+
+#### One-pass comparisons at fixed error
+
+Entries in the lower and upper columns suppress constant factors.
+The last column compares the bounds proved here. It is an upper bound
+on the possible gap in knowledge.
+
+| Range | Lower | Upper | Upper/lower |
+| --- | --- | --- | --- |
+| Fixed $d\ge1$ | $n^{d+1}$ | $n^{d+1}$ | $O_{d,\varepsilon}(1)$ |
+| $1\le d<n/2$ | $xB_d$ | $K\log(eN/K)$ | $O_\varepsilon(d)$ |
+| $n=2d+1$ | $N/\sqrt n$ | $N$ | $O_\varepsilon(\sqrt n)$ |
+
+The central row uses $K=N/2$ and the central binomial estimate.
+For the general row see Section 2.1. The constants in the
+first row need not be uniform in $d$.
+
+#### How the four estimates fit together
+
+Section 4 uses the rank bound of Section 3.
+For large $x$ set $k=\lfloor x/16\rfloor$, $\tau=2^{-q}$ and
+$H_\varepsilon=8192(J+1)$. The local encodings in Section 5 and
+the communication and coloring estimates in Sections 6
+and 7 give Theorem 8. Lemma 12 is also used
+for the small parameters in Theorem 5.
+
+| Bound | Range | Argument |
+| --- | --- | --- |
+| (1) | $x\ge64H_\varepsilon$ | Section 4.4 at $q=1$ |
+| (1) | $x<64H_\varepsilon$ | Theorem 8 |
+| (2) | $k\tau\ge H_\varepsilon$ | Section 4.4 |
+| (2) | $k\tau<H_\varepsilon$ | Section 8, two private rows |
+| (3) | $x\ge C_\varepsilon q$ or below | (2) or Theorem 8, respectively |
+| (4) | $n=2d+1$ | Theorems 8 and 11 |
+
+In particular (1) does not require Section 8 or either
+appendix. The two rows for (2) assume $x\ge C_\varepsilon q$.
 
 ### Corollary 2 (Larger rank defects)
 
 Fix $d\ge1$ and $0<c<1/2$. For every prescribed integer
 $1\le\delta\le cn$, distinguishing $(0,0)$ from $(\delta,0)$
 on a repeated permutation requires
-$p(S+1)=\Omega_{c,d,\varepsilon}(n^{d+1})$ for sufficiently large $n$.
+$p(S+1)=\Omega_{c,d,\varepsilon}(n^{d+1})$ for $n\ge n_0(c,d,\varepsilon)$.
 More generally, there is a constant $\lambda_{c,d}>0$ such that for
 all positive integers $g\le\lambda_{c,d} n^{d-1}$ the promise
 $(0,0)$ versus $(g\delta,0)$ requires
 $p(S+1)=\Omega_{c,d,\varepsilon}(n^{d+1}/g)$.
-The negative instances still have $\mathrm{AI}(f)=d$.
+The same threshold in $n$ can be used throughout. The negative instances still have $\mathrm{AI}(f)=d$.
 
 Theorem 1 permits a distribution on permutations chosen by
 the algorithm. When $n=2d+1$ we have $K=N/2$, and the threshold recognizes
@@ -190,10 +278,12 @@ $$
 Indeed, $I+tH$ is invertible over formal series and its inverse is
 $\sum_{i\ge0}t^iH^i$ in characteristic two. The Schur complement proves
 (5), including singular $H$. This is the Berkowitz recurrence in
-reversed polynomial order [3, 18](note/references.bib). The coefficient at index
+reversed polynomial order [3, 20](note/references.bib). The coefficient at index
 $h+1$ is $\det D$. Iterate a single row vector by multiplication with $H$,
 using two buffers. The vectors and polynomials cost $O(K)$ bits. Each
 determinant takes $O(K^4)$ entry evaluations and field operations.
+There are at most $K$ candidate columns, hence $O(K^5)$ such operations
+per label, with polynomial overhead for address access.
 
 #### Address storage
 
@@ -230,239 +320,391 @@ This variant uses $O(K^3)$ matrix-entry evaluations and binary operations
 per label in addition to address handling. The compressed variant above instead maintains sorted addresses
 and recomputes the coefficients.
 
-## 3. The cost of finding one defective matrix sum
+### 2.2. Notation by section
 
-Alice and Bob each hold a list of matrices. The protocol must accept
-if every pairwise sum is invertible and reject if exactly one sum has
-a prescribed positive nullity. Revealing information on a defective
-input alone would not suffice to charge every block. We measure
-information on the input law where all sums are invertible.
+Symbols used in the local arguments have the following scope.
 
-### 3.1. A signed estimate for binary rank
+| Scope | Quantities |
+| --- | --- |
+| Streaming | $N$ addresses, $K$ columns, $B_d$ top-degree columns, $S$ bits |
+| Schedule | $q$ reads per word, $r$ repetitions, $L$ chunks, $p$ passes |
+| Rank | $Q$ field size, $\ell$ matrix order, $R,m$ high and low ranks |
+| Transfer | $M$ layers, $k$ slots per layer, $b$ padding bits, $\delta$ nullity |
+| Ownership | $\tau=2^{-q}$, $\pi_c$ class fraction, $\rho_c$ flag probability |
+| Disjointness | $m$ input pairs, $h$ intersections, $t$ addresses per bit |
 
-In this section let $\delta\ge1$ and $m=\ell-\delta\ge96$.
-Thus $m$ denotes the smaller of the two promised ranks. On the additive
-group $G=\mathbb{F}_2^{\ell\times\ell}$ write $U_G$ for the uniform law and $\mu_j$
-for the law of independent uniform $X,Y$ conditioned on $X+Y$ having
-nullity $j$. Each marginal is uniform. We use a rank-symmetric signed
-measure, in the spirit of the witnesses in [17, Section 3](note/references.bib).
-The proof below gives the normalization needed for the information bound.
+## 3. The cost of finding one low rank
+
+Work in this section over an arbitrary finite field $\mathbb F_Q$ of
+order $Q$. The rest of the paper uses the binary field. Alice and Bob
+hold lists of matrices and need only one decision bit. If all but one
+block are filled in with high-rank inputs, information revealed only on a
+low-rank block would not add up across the list. Our first goal is
+therefore to lower-bound information under a law supported on full sums.
+
+### 3.1. A signed estimate for rank
+
+Let $G=\mathbb F_Q^{\ell\times\ell}$, with uniform law $U_G$. Let
+$\mu_j$ be the law of independent uniform $X,Y$ conditioned on
+$X+Y$ having nullity $j$, and write $p_j$ for the probability of
+this event before conditioning. Equivalently, draw $X$ uniformly,
+draw a uniform sum of the prescribed rank independently, then subtract
+$X$ to obtain $Y$. Both marginals are uniform. Let $\delta\ge1$ and
+$m=\ell-\delta$. We follow the interpolation approach of
+Sherstov and Storozhenko [19, Section 3](note/references.bib). We include a proof with
+the normalization and tail bound needed below.
 
 ### Lemma 3
 
-There are real weights $w_j$ with $w_0=1$, $-2<w_\delta<0$ and
-$\sum_{j\ne0,\delta}|w_j|\le 1/128$ such that, for all real functions on $G$,
+If $m\ge96$, there are real weights with $w_0=1$, $-2<w_\delta<0$,
+and $\sum_{j\ne0,\delta}|w_j|\le1/128$ such that for real functions on $G$,
 
 $$
 \left|\sum_j w_j\,\mathbb{E}_{\mu_j} f(X)g(Y)\right|
- \le 2^{-m^2/32}\|f\|_2\|g\|_2 ,
+ \le Q^{-m^2/32}\|f\|_2\|g\|_2 ,
 $$
 
-where the two norms use $U_G$.
-
-**Proof.** Let $h=\lfloor m/4\rfloor$ and $J=\{\delta\}\cup \{\delta+12+i:0\le i<h\}$. Put $w_j=0$ outside $\{0\}\cup J$ and
-
-$$
-w_j=-\prod_{a\in J\setminus\{j\}}\frac{1-2^a}{2^j-2^a}
- \quad (j\in J).
-$$
-
-Lagrange interpolation at $1$ gives $\sum_j w_j P(2^j)=0$ for
-$\deg P\le h$. The magnitude of $w_\delta$ is bounded by
-$\prod_{s\ge12}(1-2^{-s})^{-1}<2$. For $j=\delta+12+i$, each factor
-is bounded by $(1-2^{-|a-j|})^{-1}$ times $2^{a-j}$ if $a<j$,
-or times one otherwise. Each side of $j$ contributes a denominator
-factor at most four since $\prod_{s\ge1}(1-2^{-s})>1/4$ (separate the
-first two factors and bound the remaining product below by
-$1-\sum_{s\ge3}2^{-s}$). The factor from $a=\delta$ alone saves
-$2^{-12-i}$. Hence the tail is at most $16\sum_{i\ge0}2^{-12-i}=1/128$.
-
-Let $H(Z)=w_j/p_j$ on nullity $j$, where $p_j$ is its uniform probability.
-Use normalized Fourier coefficients $\widehat H(D)=\mathbb{E}_Z H(Z)(-1)^{D\cdot Z}$
-with entrywise dot product. They depend only on $\operatorname{rank} D$ by change of
-basis. For a fixed $s$-space $W\le\mathbb{F}_2^\ell$, $0\le s\le h$, the probability
-that $ZW=0$ conditional on nullity $j$ is
-$\prod_{i=0}^{s-1}\frac{2^j-2^i}{2^\ell-2^i}$ by counting ordered independent
-vectors. It is a polynomial of degree $s$ in $2^j$. Thus
-$\mathbb{E} H(Z)[ZW=0]=0$. The indicator has Fourier coefficients $2^{-\ell s}$
-on matrices with rows in $W$, zero elsewhere. Induction on $s$ now gives
-$\widehat H(D)=0$ for rank at most $h$, since rank $s$ occurs in this support.
-
-For frequencies of rank $t>h$, bound the character average separately
-at every supported matrix rank $z=\ell-j$. We have $z\ge m/2$ and
-$t>m/4$. Generate a uniform matrix of rank $z$ as $UV$, using independent
-uniform full-rank factors of dimensions $\ell\times z$ and $z\times\ell$.
-All matrices in the orbit have the same number of factorizations. Fix
-a frequency $D$ and set $u=\operatorname{rank}(U^\top D)$, $v=\lfloor m/8\rfloor$.
-Before conditioning $U$ on full rank, the $z$ rows of $U^\top D$ are
-independent uniform points in a $t$-space. There are at most
-$4\cdot 2^{v(t-v)}$ subspaces of dimension $v$, by counting their
-ordered bases. The full-rank conditioning costs a factor at most four.
-Hence
-
-$$
-\Pr[u\le v]\le16\cdot2^{-(z-v)(t-v)}
-              \le16\cdot2^{-3m^2/64}.
-$$
-
-For fixed $U$, the character at $D$ becomes the character at $U^\top D$
-on $V$. The density of the full-row-rank law of $V$ relative to uniform
-has squared norm at most four. Its Fourier coefficients are equal at
-each rank. There are at least $2^{u(z+\ell-u)}/16$ frequencies of rank
-$u$, by factoring them into full-rank matrices with inner dimension $u$.
-Indeed the factors have at least $2^{zu}/4$ and $2^{u\ell}/4$ choices
-and each product has at most $2^{u^2}$ factorizations, one per choice
-of basis of its image. Parseval therefore bounds the conditional character
-average in magnitude by $8\cdot2^{-u\ell/2}$, at most
-$8\cdot2^{-m^2/16}$ for $u>v$. Since $\sum_j |w_j|<4$, we obtain
-
-$$
-|\widehat H(D)|\le96\cdot2^{-3m^2/64}\le2^{-m^2/32}.
-$$
-
-Under independent uniform inputs,
-
-$$
-\sum_j w_j \mathbb{E}_{\mu_j} f(X)g(Y)=\mathbb{E} H(X+Y)f(X)g(Y)
-   =\sum_D\widehat H(D)\widehat f(D)\widehat g(D).
-$$
-
-Cauchy–Schwarz and Parseval finish the proof.
-
-### 3.2. Information on full-rank inputs alone
-
-### Lemma 4
-
-A protocol distinguishing $\mu_0$ from $\mu_\delta$ with error at most
-$1/8$ under each law has internal information cost at least $m^2/256$
-under $\mu_0$. Its answer is included in the transcript.
-
-**Proof.** Let $T$ include public coins and all messages. For finite inputs and bounded
-communication we may work with finite protocols, grouping coins by strategy.
-Run the protocol also off the promise, with an arbitrary fixed timeout at
-the cost bound. Conditional on each public choice, a leaf factors into
-a product of two probabilities, since private tapes are independent.
-Consequently
-
-$$
-\Pr[T=t\mid x,y]=q_t f_t(x)g_t(y),
-$$
-
-where $q_t$ is the transcript mass under independent uniform inputs and
-both nonnegative factors have uniform mean one. Omit zero-mass leaves.
-Put $s=\lfloor m^2/64\rfloor$. Clip each factor at $2^s$. The clipped
-norms are at most $2^{s/2}$ since the clipped mean is at most one. Let $a_j$ be the acceptance probability for
-the full-rank answer under $\mu_j$, summed with these clipped likelihoods.
-By Lemma 3 and $\sum_t q_t=1$,
-
-$$
-a_0\le 2a_\delta+1/128+2^{s-m^2/32}
-       \le 1/4+1/128+2^{-m^2/64}.
-$$
-
-Here $0\le a_j\le1$ even off the promise. True full-rank acceptance is at
-least $7/8$. Under the actual joint law $P$ of $(X,Y,T)$ on $\mu_0$ the
-event $E=\{f_T(X)>2^s\ \text{or}\ g_T(Y)>2^s\}$ therefore has mass at
-least $1/2$. Under $Q=U_G\otimes U_G\otimes P_T$ its probability is at
-most $2^{1-s}$ by Markov's inequality at each leaf. Binary data processing
-gives
-
-$$
-I_{\mu_0}(XY;T)+\log(1/p_0)=D_{\mathrm{KL}}(P\Vert Q)\ge (s-1)/2-1.
-$$
-
-Indeed $D_{\mathrm{KL}}(P\Vert Q)\ge P(E)\log(1/Q(E))-1$. Here
-$I_{\mu_0}(X;Y)=\log(1/p_0)\le2$ since
-$p_0=\prod_{i=1}^{\ell}(1-2^{-i})>1/4$. Internal information
-$I(X;T\mid Y)+I(Y;T\mid X)$ equals
-$I(XY;T)-I(X;Y)+I(X;Y\mid T)$. It is at least
-$(s-1)/2-5\ge m^2/256$.
-
-### Theorem 5 (One defective block)
-
-Alice and Bob each hold $M$ binary square matrices of order $\ell$.
-Fix $0\le m<R\le\ell$ with $R\ge2$. Distinguish the case where every
-corresponding sum has rank $R$ from the case where one has rank $m$
-and all others rank $R$. For fixed $0<\varepsilon<1/2$, the public-coin
-communication complexity at worst-case error $\varepsilon$ is
-
-$$
-\Theta_\varepsilon\big(M(1+m^2)\big).
-$$
-
-The lower bound holds also for zero error.
+where the norms use $U_G$. For any $m\ge1$, the weights $w_0=1$,
+$w_\delta=-1$, zero elsewhere, give the same inequality with $16/Q$
+in place of $Q^{-m^2/32}$.
 
 **Proof.**
 
-#### Lower bound for $m\ge96$
+#### Interpolation
 
-For both lower bounds it suffices to prove the case $R=\ell$, since
-order-$R$ instances embed into order $\ell$ by padding with zero rows
-and columns. Put $\delta=\ell-m$ in that case. Amplify to error $1/8$ at constant
-cost and use the one-sided direct sum argument [9](note/references.bib).
-Under $\mu_0^{\otimes M}$ embed coordinate $i$ by
-publicly drawing $X_{<i},Y_{>i}$. Bob privately draws $Y_{<i}$ conditional
-on $X_{<i}$ and Alice draws $X_{>i}$ conditional on $Y_{>i}$. All other
-blocks are full. For the original transcript $T$ including public coins, the
-embedded information from Alice is $I(X_i;T\mid Y_i,X_{<i},Y_{>i})$.
-Adding $Y_{<i}$ to the conditioning can only increase it by conditional
-independence. Indeed one first appends $Y_{<i}$ to the transcript,
-which can only increase information, then moves it to the conditioning
-by the chain rule at zero cost. Use $X_{>i}$ in the other direction. The chain rules in
-opposite orders bound the sum of embedded costs by
-$I(X^M;T\mid Y^M)+I(Y^M;T\mid X^M)$, at most twice the amplified bit cost
-since public coins are independent. Apply Lemma 4 to each coordinate.
+For the first assertion let $h=\lfloor m/4\rfloor$ and
+$J_*=\{\delta\}\cup\{\delta+12+i:0\le i<h\}$.
+The largest index is $\delta+11+h\le\delta+m/2=\ell-m/2$,
+since $11\le m/4$. Hence every rank used is at least $m/2$.
+Set $w_0=1$, put $w_j=0$ outside $\{0\}\cup J_*$, and take
 
-#### Lower bound for $m<96$
+$$
+w_j=-\prod_{a\in J_*\setminus\{j\}}\frac{1-Q^a}{Q^j-Q^a}
+ \qquad(j\in J_*).
+$$
 
-We need $\Omega_\varepsilon(M)$ bits. Encode one pair of bits per block so
-that the four sums in order $00,01,10,11$ are $I,P,Q,I+P+Q$. This is
-realized by Alice's choices $0,I+Q$ and Bob's choices $I,P$. For
-$\delta\ge2$ use a $\delta$-dimensional subspace on which $P$ is a
-direct sum of companion matrices of $x^2+x+1$ and $x^3+x+1$.
-Every integer at least two is a sum of twos and threes. Neither
-polynomial vanishes at zero or one, so $P$ and $Q=I+P$ are invertible
-there. Take both matrices equal to the identity on the remaining
-coordinates. For $\delta=1$ instead take the first two coordinates with
+Interpolation at $1$ yields $\sum_j w_j P(Q^j)=0$ for $\deg P\le h$.
+The weight at $\delta$ is negative with magnitude at most
+$\prod_{s\ge12}(1-2^{-s})^{-1}<2$. For $j=\delta+12+i$ each
+factor is at most $(1-Q^{-|a-j|})^{-1}$ in magnitude, with a further
+factor $Q^{a-j}$ when $a<j$. The product of denominator corrections
+on either side of $j$ is at most four, since
+
+$$
+\prod_{s\ge1}(1-Q^{-s})\ge
+ \tfrac12\cdot\tfrac34\left(1-\sum_{s\ge3}2^{-s}\right)>1/4 .
+$$
+
+The index $a=\delta$ alone saves $2^{-12-i}$. Summing bounds the
+tail by $16\sum_{i\ge0}2^{-12-i}=1/128$.
+
+#### Low frequencies
+
+Fix a nontrivial additive character $\psi$ of the field. For instance,
+compose any nonzero linear functional to its prime subfield with a
+nontrivial character there. Put $H(Z)=w_j/p_j$ on nullity $j$.
+Use the entrywise dot product and normalized coefficients
+$\widehat H(D)=\mathbb{E}_Z H(Z)\overline{\psi(D\cdot Z)}$.
+The characters indexed by $D$ are distinct by nondegeneracy, and
+invariance under invertible changes of bases makes the coefficients
+constant on each rank.
+
+For an $s$-space $W\le\mathbb F_Q^\ell$, $0\le s\le h$, the conditional
+probability that $ZW=0$ at nullity $j$ is
+
+$$
+\prod_{i=0}^{s-1}\frac{Q^j-Q^i}{Q^\ell-Q^i}.
+$$
+
+Indeed the kernel is a uniform $j$-space, and the ratio counts ordered
+independent vectors. This polynomial in $Q^j$ has degree $s$, so
+$\mathbb{E} H(Z)[ZW=0]=0$. The Fourier coefficients of the indicator equal
+$Q^{-\ell s}$ on matrices whose rows lie in $W$, and zero elsewhere.
+This follows by summing a character on the subspace with rows in
+$W^\perp$. As $W$ is a field-linear space the character annihilator
+is the ordinary orthogonal complement. Induct on $s$ starting at
+zero. Frequencies of smaller rank already vanish, and the remaining
+rank-$s$ terms in this support are nonempty and equal. Thus
+$\widehat H(D)=0$ for $\operatorname{rank} D\le h$.
+
+#### High frequencies
+
+Fix $D$ of rank $t>h$ and a supported matrix rank $z=\ell-j$.
+Then $t>m/4$ and $z\ge m/2$. Generate a uniform rank-$z$ matrix
+as $UV$ using independent uniform full-rank factors of sizes
+$\ell\times z$ and $z\times\ell$. For a given product, the columns
+of $U$ form an ordered basis of its image. Each basis determines $V$
+uniquely. Thus every product has $|\mathrm{GL}_z(\mathbb F_Q)|$ factorizations.
+
+Set $u=\operatorname{rank}(U^\top D)$ and $v=\lfloor m/8\rfloor$. Before conditioning
+$U$ on full rank, its columns are independent and uniform. The map
+$x\mapsto x^\top D$ has equal fibers over the row space of $D$. Thus
+the $z$ rows of $U^\top D$ are independent uniform points of a
+$t$-space. At most $4Q^{v(t-v)}$ subspaces have dimension $v$, by
+counting ordered bases. For each, the chance all these rows lie in
+it is $Q^{-z(t-v)}$. Conditioning on full rank costs at most four,
+because the probability is $\prod_{i=0}^{z-1}(1-Q^{i-\ell})>1/4$.
+A union bound gives
+
+$$
+\Pr[u\le v]\le16Q^{-(z-v)(t-v)}\le16Q^{-3m^2/64}.
+$$
+
+For fixed $U$, the character becomes the character at $U^\top D$ on
+$V$. The density of the full-row-rank law of $V$ relative to uniform
+has squared norm at most four. Its Fourier coefficients are equal at
+each rank. There are at least $Q^{u(z+\ell-u)}/16$ frequencies of
+rank $u$. The two full-rank factors of inner dimension $u$ have at
+least $Q^{zu}/4$ and $Q^{u\ell}/4$ choices, and each product has at
+most $Q^{u^2}$ factorizations. Parseval bounds the magnitude of the
+conditional character average by $8Q^{-u\ell/2}$. For $u>v$ this is at
+most $8Q^{-m^2/16}$. As $\sum_j|w_j|<4$ we obtain
+
+$$
+|\widehat H(D)|\le96Q^{-3m^2/64}\le Q^{-m^2/32}.
+$$
+
+#### Small positive rank over large fields
+
+For the second assertion the zero frequency cancels. For $D\ne0$
+and any $z\ge1$ the chance that $U^\top D=0$ is at most $4/Q$,
+using the first column before conditioning and the same factor four.
+Otherwise the character on an unrestricted $V$ has mean zero.
+Conditioning $V$ to have full row rank changes its mean by at most
+twice the failure probability, at most $2\sum_{i\ge1}Q^{-i}\le4/Q$.
+The absolute average at either rank is at most $8/Q$, giving $16/Q$
+for the difference.
+
+#### From coefficients to functions
+
+Under independent uniform inputs, Fourier inversion gives
+
+$$
+\sum_j w_j\mathbb{E}_{\mu_j} f(X)g(Y)=\mathbb{E} H(X+Y)f(X)g(Y)
+   =\sum_D\widehat H(D)\widehat f(-D)\widehat g(-D).
+$$
+
+Cauchy–Schwarz and Parseval give both assertions.
+
+### 3.2. Information on full-rank inputs alone
+
+Include all public coins and the answer in the transcript $T$. Private
+coins of the two players are independent. Define the internal information
+of a protocol under $\mu$ by
+
+$$
+\operatorname{IC}_\mu(T)=I_\mu(X;T\mid Y)+I_\mu(Y;T\mid X).
+$$
+
+By the chain rule, including input-independent public coins here is
+equivalent to conditioning both mutual informations on those coins.
+
+### Lemma 4
+
+Suppose a bounded-communication protocol distinguishes $\mu_0$ from
+$\mu_\delta$ with error at most $1/8$ under each law. If $m=\ell-\delta \ge96$ and $\delta\ge1$, then $\operatorname{IC}_{\mu_0}(T)\ge m^2\log Q/256$. If $m\ge1$ and $\log Q\ge128$, the cost is at least
+$(\log Q)/16$.
+
+**Proof.** Use Lemma 3 with bound $2^{-\lambda}$, where
+$\lambda=m^2\log Q/32$ in the first case and $\lambda=(\log Q)/2$
+in the second, since $16/Q\le Q^{-1/2}$ there. In both cases
+$\lambda\ge64$. We will prove a lower bound of $\lambda/8$.
+
+#### Clipping a leaf
+
+For finite inputs and bounded communication we may group random tapes
+by their induced strategies. Complete the protocol on inputs off the
+promise, truncating at the cost bound with a fixed answer if needed.
+No correctness is required there. This lets us normalize each leaf
+against *independent* uniform inputs. Conditional on public coins,
+reaching a fixed leaf imposes one condition on each private tape given
+that player's input. Independence yields a factorization
+
+$$
+\Pr[T=t\mid x,y]=q_t f_t(x)g_t(y).
+$$
+
+Here $q_t$ is the leaf mass including its public coins under independent
+uniform inputs. Divide each nonnegative factor by its own uniform
+mean to get $\mathbb{E} f_t=\mathbb{E} g_t=1$, absorbing the means into $q_t$.
+Leaves of zero mass can be dropped.
+
+Set $s=\lfloor\lambda/2\rfloor$ and clip each factor at $2^s$, writing
+$\bar f_t,\bar g_t$ for the resulting functions. Their uniform norms
+are at most $2^{s/2}$ since their means are at most one. If $\mathcal A$
+is the set of leaves accepting the full-rank answer, put
+
+$$
+a_j=\sum_{t\in\mathcal A} q_t
+          \mathbb{E}_{\mu_j}\bar f_t(X)\bar g_t(Y).
+$$
+
+These are subprobabilities bounded by actual acceptance even off the
+promise. The signed estimate and $\sum_t q_t=1$ give
+
+$$
+a_0\le 2a_\delta+1/128+2^{s-\lambda}
+       \le 1/4+1/128+2^{-\lambda/2}.
+$$
+
+#### Charging the discarded mass
+
+Under the actual law $P$ of $(X,Y,T)$ on $\mu_0$, acceptance is at
+least $7/8$. Clipping leaves a term unchanged unless the event
+$E=\{f_T(X)>2^s\ \text{or}\ g_T(Y)>2^s\}$ occurs. Thus
+$P(E)\ge7/8-a_0\ge1/2$. Compare with
+$P_* = U_G\otimes U_G\otimes P_T$, using the actual transcript
+marginal on full inputs. Markov's inequality at each leaf gives
+$P_*(E)\le2^{1-s}$. By binary data processing, in bits,
+
+$$
+D_{\mathrm{KL}}(P\Vert P_*)\ge P(E)\log(1/P_*(E))-1\ge(s-1)/2-1.
+$$
+
+The input marginals under $\mu_0$ are uniform, and the joint density
+relative to their product is $1/p_0$ throughout its support. Hence
+$I_{\mu_0}(X;Y)=\log(1/p_0)\le2$. The divergence on the left equals
+$I_{\mu_0}(XY;T)+I_{\mu_0}(X;Y)$. Finally the chain rule gives
+
+$$
+\operatorname{IC}_{\mu_0}(T)
+ =I(XY;T)-I(X;Y)+I(X;Y\mid T)
+ \ge(s-1)/2-5\ge\lambda/8.
+$$
+
+### Theorem 5 (One low rank among many sums)
+
+Each player holds $M\ge1$ square matrices of order $\ell$ over
+$\mathbb F_Q$. Fix $0\le m<R\le\ell$ and $R\ge2$. Decide whether
+every corresponding sum has rank $R$, or exactly one has rank $m$
+and the others rank $R$. For fixed $0<\varepsilon<1/2$ the worst-case
+public-coin communication complexity in bits is
+
+$$
+\Theta_\varepsilon\big(M(1+m^2\log Q)\big).
+$$
+
+The implicit constants are independent of the field. More explicitly
+the lower bound is $\Omega((1-2\varepsilon)^2 M(1+m^2\log Q))$, valid also
+at zero error. The upper bound for positive error is
+$O((M+\log(1/\varepsilon))(1+m^2\log Q))$.
+
+**Proof.**
+
+#### Embedding a block
+
+For the lower bound it suffices to prove the case $R=\ell$. A smaller
+instance of order $R$ embeds by adding zero rows and columns.
+Set $\delta=\ell-m$. First suppose $m\ge96$ or both $m\ge1$ and
+$\log Q\ge128$. Run a protocol of cost $C$ independently
+$O((1-2\varepsilon)^{-2})$ times and take a majority, reducing worst-case
+error to $1/8$. This follows, for example, by applying Chebyshev to
+the number of successes in an odd number of trials at least
+$8/(1-2\varepsilon)^2$. We include the final answer in the cost. Denote
+the amplified transcript by $T$.
+
+Under $\mu_0^{\otimes M}$ embed a single input at position $i$.
+Publicly sample $X_{<i}$ and $Y_{>i}$ from their respective marginals.
+Bob privately draws $Y_{<i}$ conditional on $X_{<i}$, while Alice
+privately draws $X_{>i}$ conditional on $Y_{>i}$. Use independent
+randomness in different blocks and for the amplified protocol.
+On $\mu_0$ in the embedded block the input has exactly the all-full
+product law. On $\mu_\delta$ it has a low rank only in block $i$.
+The worst-case error guarantee therefore gives error at most $1/8$
+under each of these two laws.
+
+#### Adding up the costs
+
+The extra public data are independent of the embedded pair. Under
+the all-full law the embedded Alice term is therefore
+
+$$
+I(X_i;T\mid Y_i,X_{<i},Y_{>i})
+ \le I(X_i;T\mid Y^M,X_{<i}).
+$$
+
+To see this, first append $Y_{<i}$ to $T$. It is independent of
+$X_i$ conditional on the original conditioning variables, so the
+chain rule moves it to the conditioning at zero cost. The corresponding
+Bob term is at most $I(Y_i;T\mid X^M,Y_{>i})$ by appending $X_{>i}$.
+Summing in opposite orders gives at most
+$I(X^M;T\mid Y^M)+I(Y^M;T\mid X^M)$, at most twice the amplified
+communication cost by conditioning on public coins. Lemma 4
+charges $\Omega(1+m^2\log Q)$ per block. For $1\le m<96$ in this
+argument the missing factor $m^2$ is bounded by $95^2$.
+
+#### Rank zero and bounded parameters
+
+It remains to prove $\Omega((1-2\varepsilon)^2 M)$ when $m=0$, or when
+$m<96$ and $\log Q<128$. Encode one pair of bits in each block.
+For inputs $00,01,10,11$ realize the sums
+$I,P,D,P+D-I$ using Alice's choices $0,D-I$ and Bob's $I,P$.
+Take both $P,D$ equal to the identity outside the indicated subspace.
+If $Q>2$, on a $\delta$-space set $P=aI$, $D=(1-a)I$ with
+$a\notin\{0,1\}$. For $Q=2$ and $\delta\ge2$, on this space use a
+direct sum $P$ of companion matrices of $x^2+x+1$ and $x^3+x+1$,
+and $D=I+P$. Every integer at least two is a sum of twos and threes.
+Neither polynomial vanishes at zero or one. When $Q=2$ and $\delta=1$,
+on the first two coordinates use instead
 $P=\left(\begin{matrix}0&1\\1&0\end{matrix}\right)$ and
-$Q=\left(\begin{matrix}1&1\\0&1\end{matrix}\right)$, again
-using identity elsewhere. In each case only the last sum loses rank,
-by exactly $\delta$. The unique-intersection lower bound follows
-from Lemma 12 below with all gaps at least $1-2\varepsilon$.
+$D=\left(\begin{matrix}1&1\\0&1\end{matrix}\right)$.
+In each case $P,D$ are invertible and only the last sum loses rank,
+by exactly $\delta$. Lemma 12 below applies to the resulting
+unique-intersection problem with each acceptance gap at least $1-2\varepsilon$.
 
-#### Upper bound
+#### Upper bound with one budget
 
-Set $s=m+1$. On the current sum $Z$ repeat trials with independent
-uniform binary matrices $L,H$ of sizes $s\times\ell,\ell\times s$.
-Alice sends her contribution to $LZH$ and Bob reports whether it is
-invertible. A rank-$m$ block can never pass. At rank $R$ the columns
-of $ZH$ are independent uniform samples in an $R$-space, linearly
-independent with probability greater than $1/4$. Conditional on this
-event $LZH$ is uniform square and invertible with probability greater
-than $1/4$. Move to the next block at the first success. With all
-ranks high the expected total number of trials is at most $16M$.
-Accept only on completing the list within $\lceil16M/\varepsilon\rceil$ trials.
-Markov's inequality gives the error bound using a single budget for
-the whole list.
+Set $s=m+1$. Test a sum $Z$ with fresh independent uniform matrices
+$L,H$ of sizes $s\times\ell,\ell\times s$. At rank at most $m$,
+$LZH$ is always singular. At rank at least $R$, the columns of $ZH$
+are independent uniform samples in the image of $Z$. With probability
+greater than $1/4$ they are linearly independent. Then $LZH$ is a
+uniform square matrix, invertible with probability greater than $1/4$.
+For $m\ge1$, Alice sends her contribution to $LZH$ and Bob reports
+invertibility. For $m=0$ the contributions are scalars. Publicly color
+the field elements independently with fair bits. Alice sends the color
+of her scalar and Bob reports whether it differs from the color of
+the negative of his. This never certifies a zero sum and certifies a
+nonzero scalar with probability $1/2$.
 
-The restriction $R\ge2$ is necessary for a uniform statement.
-For scalar bits the parity of all sums already distinguishes one zero
-from no zeros with constant communication.
+Each trial costs $O(1+m^2\log Q)$ bits and succeeds on a high block
+with probability at least $1/32$. Move to the next block at the first
+success. Accept only if all blocks are certified within
+$D=64(M+\lceil\log(1/\varepsilon)\rceil)$ trials. A low block can never be
+certified. On an all-high input let $Z$ count successes in $D$ trials,
+counting every trial after completion as a success. Conditional on any
+history, the next success indicator $I$ has
+$\mathbb{E}[2^{-I}\mid\text{history}]\le 1-1/64$. Iterating and applying
+Markov's inequality gives
+
+$$
+\Pr[Z<M]\le 2^M\mathbb{E} 2^{-Z}\le 2^M(1-1/64)^D
+ \le 2^{M-D/64}\le\varepsilon.
+$$
+
+This is a single budget for the list, with no union bound over blocks.
+
+The binary scalar case explains the restriction on $R$. At
+$Q=2,\ell=R=1,m=0$, the parity of all sums distinguishes one zero
+from no zeros with constant communication. For $Q>2$ the proof also
+covers $R=1$.
 
 #### Several low ranks
 
-For $1\le h\le M$ the cost is $\Theta_\varepsilon((M/h)(1+m^2))$ when all
-ranks are at least $R$ or at least $h$ ranks are at most $m$.
+For $1\le h\le M$, distinguishing all ranks at least $R$ from at
+least $h$ ranks at most $m$ costs $\Theta_\varepsilon((M/h)(1+m^2\log Q))$.
 Repeat each of $\lfloor M/h\rfloor$ blocks $h$ times and pad with
-known high ranks for the lower bound. For the upper bound, sample
-$\lceil (M/h)\ln(2/\varepsilon)\rceil$ blocks uniformly with replacement.
-The probability of missing every low rank on a negative input is at
-most $\varepsilon/2$. Run the budgeted test above on the sample at error
-$\varepsilon/2$. Any one low rank prevents completion regardless of the others.
+known high ranks for the lower bound. For the upper bound sample
+$\lceil(M/h)\ln(2/\varepsilon)\rceil$ blocks uniformly with replacement.
+The chance of missing all low ranks on a negative input is at most
+$\varepsilon/2$. The budgeted test at error $\varepsilon/2$ accepts the all-high
+case with probability at least $1-\varepsilon/2$. Any sampled low rank
+prevents completion.
 
 ## 4. From sums of matrices to a stream
 
-We first prove the bound when each matrix has many rows relative to
+From here on the field is $\mathbb{F}_2$. We first prove the bound when each
+matrix has many rows relative to
 $2^q$. The sparse case of Section 8 will use the same table
 and the same sampling rule.
 
@@ -515,7 +757,8 @@ left relation in the defective layer, chosen independently of the tape.
 
 ### 4.2. Assigning chunks to two players
 
-Let $\gamma=1-2\varepsilon$, $\tau=2^{-q}$ and $L=\lceil16q^2/\gamma\rceil$.
+Let $\gamma=1-2\varepsilon$, $\tau=2^{-q}$ and $L\ge16q^2$.
+Use $L=16q^2$ in Section 4.4.
 Fix the tape, append omitted addresses to the base word ignoring them
 in the computation, and divide the resulting word into $L$ consecutive
 chunks of nearly equal lengths, allowing empty chunks. All repetitions
@@ -545,7 +788,10 @@ of disjointness is at least $(1-1/N)(1-2q^2/L)\ge1/2$.
 
 Consequently some coloring has both fractions at least $\tau/8$.
 Otherwise $\pi_A\pi_B\le(\tau/8)(\pi_A+\pi_B)$ everywhere, contrary
-to (6). One can fix such a coloring using only the tape.
+to (6). For Section 4.4 fix the first such coloring
+in a prescribed enumeration. This is a deterministic function of
+the tape. The fractions $\pi_A,\pi_B$ are determined before $\phi$
+is drawn. In Section 8 we instead average the coloring.
 
 ### 4.3. Sampling without knowledge of a private row
 
@@ -586,8 +832,8 @@ $$
 
 The first two estimates follow from pairwise uniform sampling without
 replacement under the affine group. Chebyshev and a union bound over
-$2^k$ payloads and both classes give the third. A zero class fraction
-requires no estimate.
+$2^k$ payloads and both classes give the third. If $\pi_c=0$, then $p_c(w)=0$
+for every $w$, so its regularity condition is automatic and $\rho_c=0$.
 
 #### Simulation cost
 
@@ -606,11 +852,14 @@ $\ell=\lfloor k\tau/32\rfloor$. In a specified layer each owner has
 at least $\ell$ flags except with probability at most
 
 $$
-64\,2^{-k}/\tau+128/(k\tau).\tag{9}
+64\,2^{-k}/\tau+2\exp(-k\tau/128).\tag{9}
 $$
 
-Indeed, use (8), then apply Chebyshev to each count of
-mean $k\tau/16$ and variance at most the mean.
+Use (8) for the first term. Given a regular layer each
+flag count $Z$ is binomial of mean $\mu=k\tau/16$. As
+$\mathbb{E} 2^{-Z}\le\exp(-\mu/2)$, Markov's inequality bounds
+$\Pr[Z\le\mu/2]$ by $\exp(-(1-\ln 2)\mu/2)\le\exp(-\mu/8)$.
+Sum over the two owners.
 We select the first $\ell$ slots for each player independently of
 the matrix entries. There is no prescribed matching of slot pairs.
 
@@ -619,15 +868,15 @@ If either count is insufficient, generate an independent full-rank
 matrix publicly for this layer. Otherwise order the public slots
 first and the selected Alice and Bob slots last, undoing this ordering
 after the next display. Write $h=k-2\ell$. Use fresh independent
-public uniform $R,S_0\in\mathrm{GL}_\ell(\mathbb{F}_2)$, $Q\in\mathrm{GL}_k(\mathbb{F}_2)$ and independent
+public uniform $G_A,G_B\in\mathrm{GL}_\ell(\mathbb{F}_2)$, $G_0\in\mathrm{GL}_k(\mathbb{F}_2)$ and independent
 uniform rectangular $C,E_0\in\mathbb{F}_2^{\ell\times h}$. Place the rows of
 
 $$
 D=\begin{pmatrix}
  I_h&0&0\\
- C&R&RA\\
- E_0&S_0&S_0 B
- \end{pmatrix}Q .\tag{10}
+ C&G_A&G_A A\\
+ E_0&G_B&G_B B
+ \end{pmatrix}G_0 .\tag{10}
 $$
 
 Only the middle rows require Alice's input and only the last rows
@@ -640,13 +889,13 @@ rank is uniform. For nullity $\delta>0$ its distance in total variation
 from the uniform rank-$(k-\delta)$ law is at most $2^{1+\delta-\ell}$.
 These assertions hold conditional on every successful pattern of flags.
 
-**Proof.** Before the change of variables by $Q$ the right kernel consists of
+**Proof.** Before the change of variables by $G_0$ the right kernel consists of
 $(0,Ay,y)$ with $(A+B)y=0$. For full rank right multiplication makes
 the law uniform. For the other case let $W$ be the left kernel of $A+B$.
-Before multiplying by $Q$ each left relation has the form
+Before multiplying by $G_0$ each left relation has the form
 
 $$
-(uR^{-1}C+uS_0^{-1}E_0,\ uR^{-1},\ uS_0^{-1})\qquad(u\in W).
+(uG_A^{-1}C+uG_B^{-1}E_0,\ uG_A^{-1},\ uG_B^{-1})\qquad(u\in W).
 $$
 
 The two maps on $W$ into the last two coordinate blocks are independent
@@ -655,9 +904,16 @@ first component is a uniform linear map into $\mathbb{F}_2^h$, since the restric
 of the random map $C$ to the first image is uniform. Thus the relation
 space is uniform among $\delta$-spaces projecting injectively onto
 their images in both selected blocks. Indeed each such space has exactly
-$|\mathrm{GL}_\delta(\mathbb{F}_2)|$ parametrizations by $W$. For a fixed left kernel
-the right action is transitive, since any isomorphism between the images
-of the two induced quotient injections extends to the whole target.
+$|\mathrm{GL}_\delta(\mathbb{F}_2)|$ parametrizations by $W$.
+
+For clarity, two matrices $D_1,D_2$ with the same left kernel are
+related by right multiplication. On the row space of $D_1$ the rule
+$uD_1\mapsto uD_2$ is well-defined and bijective by equality of the
+kernels. Extend this linear isomorphism to the whole ambient row
+space by completing bases. It is represented by an invertible matrix
+on the right. This proves transitivity, and every fiber of the group
+action is a coset of a stabilizer. A uniform right multiplier therefore
+gives the uniform law conditional on the left kernel.
 
 A uniform $\delta$-space fails a given injectivity condition with probability
 at most the expected number of its nonzero vectors vanishing in that block,
@@ -669,96 +925,142 @@ $$
 Sum over the two blocks. Conditioning on the two injectivity conditions
 costs precisely their combined failure probability in total variation.
 
-#### Why the error is independent of the number of layers
+#### What has to be coupled
 
-For comparison, draw the same tape, placement, coloring and flags.
-Use independent reference matrices regardless of flags and apply
-the same padding kernels. Forgetting the flags gives the reference law
-by (7). Conditional on the flags the actual simulation
-matches it exactly in every full layer, even on the public fallback.
-Only the defective layer can differ. Its index is fixed by the input
-of the communication problem before the tape is sampled. By
-(9), Lemma 7 and contraction under the padding kernels,
-the simulated worst-case error is at most
+### Lemma 7a (Error in one layer)
+
+Fix a promised communication input before drawing the algorithm tape.
+Augment the reference experiment with the same flag sampling and
+conditional padding rule (7) as the simulation. Conditional
+on the tape, coloring, placement and flags, the two laws of matrices
+and paddings agree in every full layer.
+In a defective layer with enough flags the conditional distance is at
+most $2^{1+\delta-\ell}$. The total variation distance between the joint
+laws of the tape and table is at most the right side of (9)
+plus $2^{1+\delta-\ell}$.
+
+**Proof.** Couple the two experiments by drawing the same tape, coloring,
+placement and flags. On the reference side, draw the matrices at the
+prescribed ranks independently of these choices. Apply the conditional
+padding rules on both sides. Forgetting the flags on the reference side
+recovers the original table law by (7). In particular this
+table is independent of the tape, even though the auxiliary flags are not.
+
+Condition on the shared choices. Given the communication input, the
+matrix randomizations are independent across layers. In a full layer
+Lemma 7 gives exactly the uniform full law on success, and the
+public fallback gives this law on failure. Identical matrices can then
+use identical conditional padding. The defective index, if present,
+is fixed in advance. On success in that layer use Lemma 7
+and contraction under the common padding rule. On failure use the
+trivial bound one. Only after averaging over the shared choices do we
+use (9) for the failure probability. Taking unions of points
+and applying the common placement cannot increase the distance.
+
+The reference table always has the promised answer. Thus the error
+of the simulation is at most
 
 $$
-\varepsilon+64\,2^{-k}/\tau+128/(k\tau)+2^{1+\delta-\ell}.\tag{11}
+\varepsilon+64\,2^{-k}/\tau+2\exp(-k\tau/128)+2^{1+\delta-\ell}.\tag{11}
 $$
 
-Choose $H_\varepsilon$ sufficiently large that $k\tau\ge H_\varepsilon$ implies
-$\ell\ge192$ and (11) stays bounded away from $1/2$ for
-$1\le\delta\le\lfloor\ell/2\rfloor$. This is uniform in $q$ since
-$1/\tau\le k/H_\varepsilon$. Theorem 5 with $R=\ell$ and $m=\ell-\delta$ now yields
+Set $H_\varepsilon=8192(J+1)$ with $J=\lceil\log(4/\gamma)\rceil$.
+If $k\tau\ge H_\varepsilon$, then $\ell\ge256(J+1)$. For $1\le\delta\le\ell/2$
+each extra term is at most $\gamma/16$. Indeed $1/\tau\le k$,
+$k2^{-k}\le2^{-k/2}$ for $k\ge4$, and $2^{-J}\le\gamma/4$.
+For the second term after $\varepsilon$ use $\exp(-k\tau/128)\le2^{-64(J+1)}$.
+Hence the effective advantage is at least $\gamma/2$.
+Apply Theorem 5 with $Q=2$, $R=\ell$ and $m=\ell-\delta$.
+As $\ell=\Theta(k\tau)$ in this range and $L=16q^2$, we get
 
 $$
-rL(S+1)=\Omega_\varepsilon(M\ell^2)=\Omega_\varepsilon(Mk^2\tau^2).\tag{12}
+rL(S+1)=\Omega(\gamma^2 M\ell^2)
+         =\Omega(\gamma^2 Mk^2\tau^2).\tag{12}
 $$
 
 #### Parameters
 
-For the main bounds take $k=\lfloor n/(16d)\rfloor$,
-$a=n-3k$ when $n/d\ge32$. Then $a\ge2d+1$, $k\ge n/(32d)$ and
+For $x=n/d\ge32$ take $k=\lfloor x/16\rfloor$ and $a=n-3k$.
+Then $a\ge2d+1$, $k\ge n/(32d)$ and
 
 $$
 M\ge\left(1-\frac{3k(d-1)}n\right)\binom n{d-1}
- \ge\frac{d}{2n}\binom{n}{d}\tag{13}
+ \ge\frac{d}{2n}\binom{n}{d} .\tag{13}
 $$
 
-by a union bound on the excluded coordinates. Thus (12)
-proves (2) whenever $x\ge32H_\varepsilon\,2^q$.
+The first bound is a union bound for a uniform $(d-1)$-set to meet
+one of the excluded coordinates. For the second use
+$\binom n{d-1}/\binom{n}{d}=d/(n-d+1)$.
+Thus (12) proves (2) whenever
+$x\ge32H_\varepsilon\,2^q$. The remaining range with $k\tau<H_\varepsilon$
+down to $x\ge C_\varepsilon q$ is handled in Section 8.
+For (1) alone, $q=1$ leaves only $x<64H_\varepsilon$ to handle
+by Theorem 8.
 
 ### 4.5. A large prescribed defect for repeated permutations
 
+Here $d$ is fixed. We can spend a small error across all slots and
+use only logarithmically many padding coordinates. This permits larger
+rank defects.
+
+### Lemma 7b (Two halves with possible omissions)
+
+Use a permutation split into two equal halves, one per player, and
+any $b$. Draw the tape, reference matrices and affine map independently.
+In place of uniform padding, give every slot an independent fair half
+flag and draw its padding uniformly in that half. Omit the point if
+the specified half has no admissible padding. The resulting joint law of
+the tape and table is within $Mk\,2^{-b/2}$ of the reference law.
+
+**Proof.** Condition on the tape, unpadded matrices and placement. In the reference
+experiment, exposing the half containing a point before the rest of its
+padding gives independent flags with respective parameters $p_A(w)$.
+Here $p_A(w)$ denotes the fraction of the padding fiber going to the
+first half. Couple each flag to a fair one using a common uniform
+number. They disagree with probability $|p_A(w)-1/2|$. When the flags
+agree, use identical padding from that fiber. An empty requested fiber
+always entails disagreement, as its reference probability is zero.
+The conditional probability of any discrepancy is at most the sum
+over slots, even if two realized points coincide. Before placement
+each payload is independent of $\phi$. The variance estimate in
+(8) with $\pi_A=1/2$ bounds its expected contribution by
+$2^{-b/2}$. Average the union bound.
+
 **Proof of Corollary 2.**
 Choose constants $0<\alpha<1$, $0<\beta<1/2$ with $\alpha\beta>c$.
-Use $k=\lfloor\alpha n\rfloor$, $\ell=\lfloor\beta k\rfloor$ and
+Take $k=\lfloor\alpha n\rfloor$, $\ell=\lfloor\beta k\rfloor$ and
 $b=\lceil(2d+4)\log n\rceil$. Then $a=n-k-b=\Theta_c(n)$,
-$M=\Theta_{c,d}(n^{d-1})$ and $\ell-\delta=\Omega_c(n)$.
-Split a permutation in half and give the two halves to Alice and Bob.
-Use this same split on every pass.
+$M=\Theta_{c,d}(n^{d-1})$, $\ell-\delta=\Omega_c(n)$, and
+$Mk2^{-b/2}=O(n^{-2})$. Use the same halves on every pass.
 
-Here we can afford a small approximation error across *all* slots.
-In the reference experiment, conditional on the matrices, placement
-and tape, first expose which half each padded point belongs to, then
-choose its padding uniformly in that half. The half choices are
-independent with parameters $p_A(w)$. Replace them by independent fair
-flags. Use the same conditional padding rule, omitting a point if
-there is no admissible padding. This last convention is only needed
-on the side of the comparison with fair flags. Conditional total
-variation is at most the sum of $|p_A(w)-1/2|$ over slots, by coupling
-one choice at a time. Before this exposure the reference matrices are
-independent of $\phi$. Thus the variance estimate in (8)
-bounds the mean total variation by $Mk\,2^{-b/2}=o(1)$.
-
-On these fair flags use (10) with the first $\ell$ slots
-of each owner, falling back to a public full matrix if necessary.
-The chance of insufficient slots in a specified layer is
-$2^{-\Omega_c(k)}$. Indeed for either count $D$ and any $t>0$,
-$\Pr[D\le\beta k]\le (e^{t\beta}(1+e^{-t})/2)^k$ by Markov's
+Apply Lemma 7b to the reference law. On the fair flags
+simulate (10) with the first $\ell$ slots of each player,
+falling back to a public full matrix if necessary.
+The probability of too few slots in a specified layer is
+$2^{-\Omega_c(k)}$. Indeed, for either count $D$ and any $t>0$,
+$\Pr[D\le\beta k]\le(e^{t\beta}(1+e^{-t})/2)^k$ by Markov's
 inequality. The base is one at zero with negative derivative there.
-Conditional on every flag pattern the matrix law is exact on full
-layers. One defective layer costs at most
-$2^{-\Omega_c(k)}+2^{1+\delta-\ell}=2^{-\Omega_c(n)}$ in mean total
-variation by Lemma 7. The padding rule including omissions is a common
-randomized map, so it cannot increase this distance. Each player can
-compute the union of the points in its own half locally. The reference
-experiment always satisfies the promise. Coupling the final answers
-to it gives error at most $\varepsilon+o(1)$ even if an omitted point
-would violate the promise. Apply Theorem 5 with communication
-at most $2p(S+1)$.
+Conditional on any flag pattern full layers have the exact matrix law.
+By Lemma 7 the error in mean total variation for a defective
+layer is at most $2^{-\Omega_c(k)}+2^{1+\delta-\ell}=2^{-\Omega_c(n)}$.
+Applying the common padding rule with omissions preserves the bound.
+Each player computes points for its own half locally. The stream
+guarantee is invoked only on the original reference tables. Thus even
+if omissions break the promise the simulated error is at most
+$\varepsilon+o(1)$. Theorem 5 applies with cost at most $2p(S+1)$.
 
-For $1\le g\le M$ group the layers into
-$\lfloor M/g\rfloor$ disjoint groups of $g$, filling unused layers at
-full rank. Embed the same communication block independently in every
-layer of its group with fresh randomness. The reference uses independent
-matrices in all layers, with exactly the defective group at nullity
-$\delta$ per layer on a negative input. Given the communication input,
-the conditional comparisons just proved add over the $g$ exceptional
-layers. Their total cost remains $o(1)$ since $M$ is polynomial in $n$.
-Lemma 6 gives the asserted nullities and exact immunity.
-Now $\lfloor M/g\rfloor\ge M/(2g)$, so Theorem 5 gives the
-stated bound with any $\lambda_{c,d}>0$ small enough that
-$\lambda_{c,d} n^{d-1}\le M$ for all sufficiently large $n$.
+For $1\le g\le M$, use $\lfloor M/g\rfloor$ disjoint groups of $g$
+layers, filling any unused layers at full rank. Embed the same block
+independently in every layer of its group with fresh randomness.
+The reference draws independent matrices with exactly the defective
+group at nullity $\delta$ per layer on a negative input.
+The comparison with fair flags is paid once across all slots.
+The remaining errors add over the $g$ exceptional layers and still
+total $o(1)$ since $M$ is polynomial in $n$. Lemma 6
+gives the asserted nullities and exact immunity. As
+$\lfloor M/g\rfloor\ge M/(2g)$, Theorem 5 yields the stated
+bound with any $\lambda_{c,d}>0$ small enough that
+$\lambda_{c,d}n^{d-1}\le M$ for all sufficiently large $n$.
 
 ## 5. Local encodings of disjointness
 
@@ -806,7 +1108,7 @@ Write a polynomial vanishing on $U$ as $P_0(z)+uP_1(z)$, with degrees at most $d
 
 #### Why the central layer needs a different encoding
 
-At $n=2d+1$, $K(n,d)=N/2$. A table with both ranks full must be balanced. In Lemma 9 the weight can depend on the inputs even when $h=0$. The next construction keeps the weight fixed by exchanging one row in each of two pairs. Basis exchange is familiar in constructions of functions of optimal immunity [12](note/references.bib). Here the two choices must be separately readable by the two parties, and every simultaneous collision must cost one rank.
+At $n=2d+1$, $K(n,d)=N/2$. A table with both ranks full must be balanced. In Lemma 9 the weight can depend on the inputs even when $h=0$. The next construction keeps the weight fixed by exchanging one row in each of two pairs. Basis exchange is familiar in constructions of functions of optimal immunity [14](note/references.bib). Here the two choices must be separately readable by the two parties, and every simultaneous collision must cost one rank.
 
 ### 5.1. The balanced construction
 
@@ -847,7 +1149,7 @@ When $h=1$ the first kernel is generated by a degree-$d$ monomial. Any one-dimen
 ### 5.2. The exact capacity of triangular exchanges
 
 The majority-function exchange matrix has been studied by
-Li, Kan and Futatsugi [13](note/references.bib). We recall the inversion formula
+Li, Kan and Futatsugi [15](note/references.bib). We recall the inversion formula
 and optimize the number of triangular groups.
 Suppose $n=2d+1$. Let $\mathcal B$ be the radius-$d$ Hamming ball. Its evaluation
 matrix is unit triangular, so values on $\mathcal B$ are coordinates. Write $H_{f,e}$
@@ -876,9 +1178,14 @@ $\left(\begin{matrix}1&0\\1&1\end{matrix}\right)$.
 **Proof.** Take disjoint auxiliary sets $D_i$ of sizes $2^i$ outside the original
 coordinates. Let $D(c)$ be the union over the set bits of $c$.
 Write $A_e=e\cup D(c)$ and $B_f=([n]\setminus f)\cup D(s)$.
-Both have size $d$, and (15) says $H_{f,e}=1$ exactly when
+The dummy sets are disjoint from the original coordinates, with
+$|D(c)|=c$ and $|D(s)|=s$. Thus $|A_e|=|e|+c=d$ and
+$|B_f|=2d+1-|f|+s=d$. For $d=2$ use a singleton $D_0$ and
+a disjoint pair $D_1$. If $c=s=1$ both enlarged sets contain
+$D_0$. If $c=2$ and $s=1$ the dummy parts are disjoint.
+In general (15) says $H_{f,e}=1$ exactly when
 $A_e\cap B_f=\varnothing$. A triangular submatrix is a skew set-pair
-system [16, Corollary 4.4](note/references.bib). To see the bound, assign distinct real
+system [18, Corollary 4.4](note/references.bib). To see the bound, assign distinct real
 Vandermonde vectors in dimension $2d$ to all elements. Wedge the $d$ vectors
 of each set. Pairing the two lists by exterior product gives a triangular
 matrix with nonzero diagonal in top degree. Its rank is at most
@@ -925,12 +1232,26 @@ two support points would give a second independent polynomial in the kernel.
 
 This supplies the central $m$ in Theorem 8. The count improves
 on Lemma 10 by a factor $2-1/d$. For example, $n=11$ gives
-126 groups in place of 70. The triangular construction need not realize
-nullity equal to the intersection size for multiple collisions.
+126 groups in place of 70. Theorem 8 uses only
+$h\in\{0,1\}$. Lemma 10 retains the stronger identity $(h,h)$
+for every $h$.
+
+To see the distinction, at $d=2$ one valid chain, writing $12$ for
+$\{1,2\}$ and so on, is
+
+$$
+(12,123),\ (14,124),\ (34,134),\ (35,345),\ (15,135),\ (25,125).
+$$
+
+For three intersections, the selected high rows are $123,134,135$
+and the omitted low columns are $14,35,25$. The residual matrix is
+$\left(\begin{matrix}0&0&0\\1&0&0\\0&1&0\end{matrix}\right)$.
+It has nullity one. Thus the triangular construction need not have
+nullity equal to the intersection size.
 
 ## 6. A communication estimate
 
-We now prove Theorem 8. We need a distribution fixed independently of the read order. A worst-case disjointness lower bound [15](note/references.bib) applied after fixing the order would allow the input to depend on it. The next estimate is a version of the information and cut-and-paste argument of Bar-Yossef et al. [2, Lemma 6.3](note/references.bib). We give details to track the average over coordinates.
+We now prove Theorem 8. We need a distribution fixed independently of the read order. A worst-case disjointness lower bound [17](note/references.bib) applied after fixing the order would allow the input to depend on it. The next estimate is a version of the information and cut-and-paste argument of Bar-Yossef et al. [2, Lemma 6.3](note/references.bib). We give details to track the average over coordinates.
 
 Reuse the symbols $\mu_i$ here and in Section 8 for bit distributions. Under $\mu_0$ all pairs $(a_i,b_i)$ are independent. All $D_i,Z_i$ are mutually independent fair bits. Selector $D_i$ chooses which party gets $Z_i$, with the other bit zero. Under $\mu_i$, pair $i$ is replaced by $(1,1)$, and all other pairs retain their independent laws. Write $\Delta_i$ for the absolute difference of acceptance probabilities under $\mu_i$ and $\mu_0$.
 
@@ -938,9 +1259,9 @@ Reuse the symbols $\mu_i$ here and in Section 8 for bit distributions. Under $\m
 
 For any deterministic two-party protocol with transcript length at most $C$ bits, including the output bit, $\sum_{i=1}^m\Delta_i^2\le 25\ln(2)C\le25C$. The same bound holds with independent public randomness.
 
-**Proof.** Use $\mathcal{H}(P,Q)^2=1-\sum_t\sqrt{P(t)Q(t)}$ for Hellinger distance. It is Euclidean distance between square roots divided by $\sqrt2$. Cauchy–Schwarz gives $\mathrm{TV}\le\sqrt2 \mathcal{H}$. For equiprobable laws $P,Q$ of a transcript conditioned on a fair bit $Z$, let $M=(P+Q)/2$. Jensen's inequality for $-\ln$ yields
-$D_{\mathrm{KL}}^{\mathrm{nat}}(P\Vert M)\ge-2\ln\sum_t\sqrt{P(t)M(t)}\ge2\mathcal{H}^2(P,M)$.
-The triangle inequality via $M$ now gives $\mathcal{H}^2(P,Q)\le 2\ln(2) I(Z;\text{transcript})$, with information in bits.
+**Proof.** Use $\mathcal{H}(P,Q)^2=1-\sum_t\sqrt{P(t)Q(t)}$ for Hellinger distance. It is Euclidean distance between square roots divided by $\sqrt2$. Cauchy–Schwarz gives $\mathrm{TV}\le\sqrt2 \mathcal{H}$. For equiprobable laws $P,Q$ of a transcript conditioned on a fair bit $Z$, let $\bar P=(P+Q)/2$. Jensen's inequality for $-\ln$ yields
+$D_{\mathrm{KL}}^{\mathrm{nat}}(P\Vert \bar P)\ge-2\ln\sum_t\sqrt{P(t)\bar P(t)}\ge2\mathcal{H}^2(P,\bar P)$.
+The triangle inequality via $\bar P$ now gives $\mathcal{H}^2(P,Q)\le 2\ln(2) I(Z;\text{transcript})$, with information in bits.
 
 Fix $i$ and $D_{-i}$. Let $P_{uv}$ be the transcript law with pair $i$ fixed to $(u,v)$. The remaining inputs of the two parties are independent under this conditioning. Each transcript has a rectangular preimage, since each successive message restricts just one side for a fixed history. Hence pointwise $P_{00}P_{11}=P_{01}P_{10}$. Writing $\alpha=\mathcal{H}(P_{00},P_{10})$ and $\beta=\mathcal{H}(P_{00},P_{01})$ gives
 
@@ -948,10 +1269,10 @@ $$
 \mathcal{H}(P_{00},P_{11})=\mathcal{H}(P_{01},P_{10})\le\alpha+\beta.
 $$
 
-Under $\mu_0$ the conditional law is $M_0=P_{00}/2+(P_{10}+P_{01})/4$. Inserting $P_{00}$ between this mixture and $P_{11}$ gives
+Under $\mu_0$ the conditional law is $\bar P_0=P_{00}/2+(P_{10}+P_{01})/4$. Inserting $P_{00}$ between this mixture and $P_{11}$ gives
 
 $$
-\mathrm{TV}(M_0,P_{11})\le \tfrac14\sqrt2(\alpha+\beta)+\sqrt2(\alpha+\beta)
+\mathrm{TV}(\bar P_0,P_{11})\le \tfrac14\sqrt2(\alpha+\beta)+\sqrt2(\alpha+\beta)
  =\tfrac{5\sqrt2}4(\alpha+\beta).
 $$
 
@@ -971,13 +1292,13 @@ Indeed, for each fixed placement the $\mu_0$ minus $\mu_i$ acceptance gap, avera
 
 ### 7.1. Conflicting addresses
 
-Divide the base word of length $M_{\mathrm{w}}\le qN$ into $L\ge1$ consecutive chunks whose sizes differ by at most one, allowing empty chunks. Call $i$ bad if a chunk contains both an Alice and a Bob address of $i$. Write $B_L$ for the number of bad indices and put $F=t^2q^2$. Then
+Divide the base word of length $\ell_{\mathrm{w}}\le qN$ into $L\ge1$ consecutive chunks whose sizes differ by at most one, allowing empty chunks. Call $i$ bad if a chunk contains both an Alice and a Bob address of $i$. Write $b_L$ for the number of bad indices and put $F=t^2q^2$. Then
 
 $$
-\mathbb{E} B_L\le 2Fm/L.\tag{17}
+\mathbb{E} b_L\le 2Fm/L.\tag{17}
 $$
 
-Fix the tape and a cross-party address pair. Its images are uniform distinct points by double transitivity. Given the first image, at most $q$ chunks contain it. For $M_{\mathrm{w}}>0$ these chunks contain at most $q(\lceil M_{\mathrm{w}}/L\rceil-1)$ other distinct points in total. Thus the collision probability is at most $qM_{\mathrm{w}}/(L(N-1))\le 2q^2/L$. For $M_{\mathrm{w}}=0$ there are no collisions. Sum over at most $t^2$ pairs per index.
+Fix the tape and a cross-party address pair. Its images are uniform distinct points by double transitivity. Given the first image, at most $q$ chunks contain it. For $\ell_{\mathrm{w}}>0$ these chunks contain at most $q(\lceil \ell_{\mathrm{w}}/L\rceil-1)$ other distinct points in total. Thus the collision probability is at most $q\ell_{\mathrm{w}}/(L(N-1))\le 2q^2/L$. For $\ell_{\mathrm{w}}=0$ there are no collisions. Sum over at most $t^2$ pairs per index.
 
 ### 7.2. Averaging the communication cost
 
@@ -1022,7 +1343,7 @@ Use $L_j=F2^j$ chunks at level $j=0,\dots,J$. For each placement and tape, put a
 Clearly $\mathbb{E}|G_0|\le m$. For $j\ge1$, membership in $G_j$ implies a conflict at level $j-1$. By (17),
 
 $$
-\mathbb{E} |G_j|\le \mathbb{E} B_{L_{j-1}}\le 4m\,2^{-j}.
+\mathbb{E} |G_j|\le \mathbb{E} b_{L_{j-1}}\le 4m\,2^{-j}.
 $$
 
 In particular $L_j \mathbb{E} |G_j|\le4Fm$ at every level. This reasoning does not require nested partitions. Apply (19) separately at each level. The groups are disjoint, so (16) gives
@@ -1037,11 +1358,13 @@ It follows that $WF\ge\gamma^2m/(400(J+1)^2)$. Together the two estimates prove 
 ### Corollary 13 (Transfer by symmetry)
 
 Consider a promise problem on labelings of $N\ge2$ positions invariant
-under a doubly transitive permutation group. Suppose there is an encoding
-of $m$ pairs of bits with fixed labels outside disjoint address sets,
-one set of size at most $t$ for each input bit. Labels inside each set
-depend only on its bit. Suppose that zero and one intersections give
-opposite promised answers. Then (14) holds with these $t,m$.
+under a doubly transitive permutation group. For $a,b\in\{0,1\}^m$, suppose there
+are $2m$ pairwise disjoint address sets of size at most $t$, one
+per bit, independent of the input. The labels in each set depend
+only on its bit and all labels outside the sets are fixed.
+Require that all encodings with $\sum_i a_i b_i=0$ are promised
+inputs of one answer and all encodings with $\sum_i a_i b_i=1$
+are promised inputs of the opposite answer. Then (14) holds with these $t,m$.
 
 **Proof.** Place the encoding by a uniform group element. Double transitivity gives
 the same cross-pair collision probability, and invariance gives the same
@@ -1050,230 +1373,323 @@ properties and the ownership of the input bits. In particular, the result
 applies to testing whether both parts of a code partition determine every
 codeword whenever the code has the stated symmetry and encoding.
 
-## 8. When only two rows can be used
+## 8. When only two rows are needed
 
 This section proves (2) in the remaining range
 
 $$
-k\tau < H_\varepsilon,\qquad k\ge 2q+\lceil\log(256/\gamma)\rceil.
+k\tau < H_\varepsilon,\qquad k\ge2q+\lceil\log(256/\gamma)\rceil .
 $$
 
-There may be very few layers with an Alice row and a Bob row.
-We average over these rare events, keeping the comparison with
-tape-independent inputs. Use the word partition, random coloring including
-auxiliary coins, and placement of Section 4.2. Put
+A layer may rarely have private rows on both sides. Directly conditioning
+the stream guarantee on seeing such a pair could select favorable
+algorithm tapes. Instead we use the signed acceptance gap and average
+over the tapes. Two weights have different roles. One cancels the
+probability of choosing a particular pair among eligible pairs. The
+other cancels the thinning used to keep each player's expected count
+bounded.
+
+Use the partition of Section 4.2 with
+$L=\lceil16q^2/\gamma\rceil$. Here the coloring, including the
+auxiliary coins, is random and is averaged over. We do not choose
+a favorable coloring as in Section 4.4. Define
 
 $$
-\eta=\gamma/32,\qquad W=(1+k\pi_A)(1+k\pi_B).
+W=(1+k\pi_A)(1+k\pi_B).
 $$
 
-In each regular layer use independent flags as in Section 4.3 with
-$\rho_c=\eta\pi_c/(1+k\pi_c)$. In irregular layers take $\rho_A=\rho_B=0$.
-Thus $\rho_c\le\min_w p_c(w)$, and in every regular layer
+In regular layers take independent flags with
+$\rho_c=\pi_c/(2(1+k\pi_c))$ for $c=A,B$, and use zero rates in
+irregular layers. These choices obey $\rho_c\le\min_w p_c(w)$.
+On regular layers,
 
 $$
-W\rho_A\rho_B=\eta^2\pi_A\pi_B,\qquad
- k(\rho_A+\rho_B)\le2\eta.\tag{20}
+W\rho_A\rho_B=\pi_A\pi_B/4,\qquad k\rho_c\le1/2.\tag{20}
 $$
 
-Keep a layer if it has exactly one flag of each exclusive kind, with all
-others stars. Write $\mathcal H$ for the set of kept layers.
-By (6) and (20),
+In layer $T$ let $a_T,b_T$ be the two exclusive flag counts, and put
+$N_T=a_T b_T$. Keep every layer with $N_T>0$, writing $\mathcal H$
+for these layers. Independently in each kept layer choose one of its
+$N_T$ ordered Alice–Bob pairs uniformly. All other rows are public,
+including any other rows with exclusive flags. We have
 
 $$
 \mathbb{E} W\le(1+k\tau)^2,\qquad
- \mathbb{E}(W|\mathcal H|)\le M k(k-1)\eta^2\tau^2 .\tag{21}
+ \mathbb{E}\left[W\sum_T(N_T)^2\right]\le
+      \tfrac{9}{16} M k(k-1)\tau^2 .\tag{21}
 $$
+
+For the first inequality expand $W$ and apply (6).
+For the second, conditional on the tape, coloring and placement, the
+multinomial flag counts satisfy
+
+$$
+\mathbb{E}[(N_T)^2\mid\text{tape, coloring, placement}]
+ =k(k-1)\rho_A\rho_B
+ \big[1+(k-2)(\rho_A+\rho_B)+(k-2)(k-3)\rho_A\rho_B\big].
+$$
+
+Indeed two ordered pairs can agree in both positions, in one, or in
+neither. Crossed positions cannot share a slot. The bracket is at most
+$(1+k\rho_A)(1+k\rho_B)\le9/4$. Multiply by $W$ and apply
+(20) and (6). Irregular layers contribute zero.
 
 ### 8.1. Two private rows
 
 Give each kept layer one disjointness coordinate $(u,v)$.
-Order the two flagged rows last, Alice's first among the two. Use $k-2$
-public identity rows on the first $k-2$ columns, with zeros at the end.
-The two remaining rows have independent uniform public prefixes of length
-$k-2$. In the last two columns Alice chooses $(1,0)$ or $(1,1)$ according
-as $u=0$ or $1$, and Bob chooses $(0,1)$ or $(1,1)$ according as $v=0$
-or $1$. Multiply on the right by a fresh public uniform invertible matrix
-and restore the slot order.
+Order the two selected rows last, Alice's first among the two.
+Use $k-2$ public identity rows on the first $k-2$ columns with zeros
+at the end. The two remaining rows have independent uniform public
+prefixes of length $k-2$. In the last two columns Alice chooses
+$(1,0)$ or $(1,1)$ according as $u=0$ or $1$, and Bob chooses
+$(0,1)$ or $(1,1)$ according as $v=0$ or $1$. Multiply on the
+right by a fresh public uniform invertible matrix and restore slot order.
 
-For any disjoint pair this gives the uniform full-rank law.
-For $(1,1)$ it gives the uniform nullity-one law conditioned on the
-unique nonzero left relation having a one in both specified positions.
-Indeed the other entries of that relation are the sum of the two random
-prefixes, and the right action is transitive at each fixed relation.
-The remaining layers are generated publicly at full rank.
-Use the flag-dependent padding rule everywhere.
+For any disjoint pair the result is uniform full rank. For $(1,1)$
+it is uniform of nullity one conditioned on the unique nonzero left
+relation having a one in both specified positions. The other entries
+of the relation are the sum of the random prefixes. Use transitivity
+of the right action as in Lemma 7. Layers outside $\mathcal H$
+are generated publicly at full rank. Use the flag-dependent padding
+rule everywhere.
 
-Condition on the tape, placement, coloring and flags. For $T\in\mathcal H$
-let $g_T$ be the signed acceptance gap (full minus defective) for the
-disjointness laws of Lemma 12, averaging over the remaining
-random choices. These choices can be implemented with public coins.
-The conditional protocol has cost at most $C=rL(S+1)$. Lemma 12
-and two applications of Cauchy–Schwarz give
+Condition on the tape, placement, coloring, flags and selected pairs.
+Let $g_T$ for $T\in\mathcal H$ be the signed acceptance gap (full minus
+defective) under the two bit laws of Lemma 12, averaging over
+the remaining public random choices. Set $g_T=0$ off $\mathcal H$.
+The conditional protocol costs at most $C=rL(S+1)$. Lemma 12
+gives $\sum_T g_T^2\le25C$. Cauchy–Schwarz first over layers and then
+over the public experiment gives
 
 $$
-\mathbb{E}\left[W\sum_{T\in\mathcal H}g_T\right]
- \le \sqrt{25 C\,\mathbb{E} W\,\mathbb{E}(W|\mathcal H|)} .\tag{22}
+\mathbb{E}\left[W\sum_T N_Tg_T\right]
+ \le\sqrt{25C\,\mathbb{E} W\,\mathbb{E}\left[W\sum_T(N_T)^2\right]} .\tag{22}
 $$
 
 ### 8.2. A lower bound on the weighted gap
 
-Fix a layer $T$ and an ordered pair of distinct slots $(i,j)$.
-Let $F_{ij}$ be the event that $i,j$ are its sole exclusive flags,
-in order $A,B$. We claim
+Fix $T$ and distinct slots $i,j$. Let $F_{ij}$ be the event that this
+ordered pair is selected in $T$. We show
 
 $$
-\mathbb{E}\big[W\,\mathbf{1}_{F_{ij}}g_T\big]\ge
-       \tfrac12\gamma\eta^2\tau^2 ,\tag{23}
+\mathbb{E}[W N_T \mathbf{1}_{F_{ij}} g_T]\ge\gamma\tau^2/8 .\tag{23}
 $$
 
-taking the summand zero off the event. The details below ensure that
-conditioning on a rare event does not apply the stream guarantee to
-a table chosen after seeing the tape.
+For $\sigma=0,1$ consider a reference input independent of both the
+algorithm tape and the coloring. At zero use full matrices everywhere.
+At one use the specified defective law for $T,i,j$ above and full
+matrices elsewhere. Use independent uniform padding and a uniform
+affine placement. Let $Z_\sigma$ be the stream's acceptance bit.
+Then $\mathbb{E} Z_0-\mathbb{E} Z_1\ge\gamma$. The bit $Z_\sigma$ uses the tape but is
+independent of the coloring conditional on the tape and reference
+input. Let $J_\sigma$ indicate that the actual placed addresses of
+$i,j$ have classes $A,B$ respectively.
 
-For each $\sigma=0,1$ define a reference experiment independently of the
-tape and coloring. At $\sigma=0$ use full matrices everywhere. At
-$\sigma=1$ use the defective law just described for $T,i,j$, full elsewhere.
-Write $Z_\sigma\in\{0,1\}$ for the actual algorithm's acceptance on the
-resulting table with independent uniform padding and affine placement.
-For the two placed slot addresses let $J_\sigma$ indicate classes $A,B$
-in order. The reference guarantee gives
-$\mathbb{E} Z_0-\mathbb{E} Z_1\ge\gamma$.
+Write $a_\sigma$ for the corresponding conditional acceptance
+probability in the simulation on $F_{ij}$, so $g_T=a_0-a_1$ there.
+Conditional on the flags, the expectation over the choice of pair
+of $N_T\mathbf{1}_{F_{ij}}$ is exactly the indicator of flags $A,B$
+in slots $i,j$. Thus after this cancellation no conditions remain on
+any other flags. In computing the weighted acceptance we may force
+the choice of $i,j$ when eligible and average all other flags as
+originally drawn. With this pair fixed the unpadded matrix law in
+$T$ is exactly the indicated law for each sign. All other layers
+are full under both hypotheses, with the same matrix law for every
+choice of pairs. Hence all other padding averages to independent
+uniform strings by (7).
 
-Let $a_\sigma$ denote the corresponding conditional acceptance probabilities
-on $F_{ij}$, so $g_T=a_0-a_1$. For each sign we show
-
-$$
-\left|\mathbb{E}[W\mathbf{1}_{F_{ij}}a_\sigma]-\eta^2\mathbb{E}[J_\sigma Z_\sigma]\right|
- \le \eta^2(2\eta\tau^2+6\cdot2^{-k}).\tag{24}
-$$
-
-First require only the two specified flags and use the same two matrix
-laws in $T$ regardless of additional flags. This is a comparison
-experiment only. The additional mass is at most $2\eta^3\tau^2$ by a union
-bound using (20) and (6). All other padding strings
-now average to independent uniform strings, since full matrices in other
-layers have the same law under every flag pattern. The specified two
-strings are uniform conditional on the indicated classes.
-
-For fixed unpadded rows $w_i,w_j$, tape, placement and coloring, the
-comparison experiment therefore weights this conditional acceptance by
-$\eta^2\mathbf{1}_{\mathrm{regular}}\pi_A\pi_B$. The reference expectation on
-the right of (24) weights it by $\eta^2p_A(w_i)p_B(w_j)$.
-On null conditioning events set the conditional value to zero.
-Over $\phi$ the expected absolute difference of the weights, divided by
-$\eta^2$, is at most
+For clarity, condition on the tape, coloring and placement, and
+integrate over unpadded matrices drawn from the corresponding reference
+law. For fixed matrices write $w_i,w_j$ for the payloads at issue.
+Let $z_\sigma$ be the mean acceptance with these two paddings uniform
+in their prescribed classes and the others independent uniform.
+Use zero when a prescribed class is empty. With expectations over
+the common variables, the preceding argument and (20) give
 
 $$
-\pi_A\pi_B\Pr[\text{irregular}]+
- \mathbb{E}|p_A(w_i)-\pi_A|+\mathbb{E}|p_B(w_j)-\pi_B|
+\begin{aligned}
+ \mathbb{E}[WN_T\mathbf{1}_{F_{ij}}a_\sigma]
+   &=\tfrac14\mathbb{E}[\mathbf{1}_{\mathrm{regular}}\pi_A\pi_B z_\sigma],\\
+ \tfrac14\mathbb{E}[J_\sigma Z_\sigma]
+   &=\tfrac14\mathbb{E}[p_A(w_i)p_B(w_j)z_\sigma].
+ \end{aligned}
+$$
+
+The same $z_\sigma$ occurs in both lines. The two reference paddings
+are independent even for equal payloads. Consequently
+
+$$
+\left|\mathbb{E}[WN_T\mathbf{1}_{F_{ij}}a_\sigma]
+ -\tfrac14\mathbb{E}[J_\sigma Z_\sigma]\right|\le\tfrac{6}{4}\,2^{-k}.\tag{24}
+$$
+
+Indeed the absolute difference of the two weights before the factor
+$1/4$ has mean over $\phi$ at most
+
+$$
+\pi_A\pi_B\Pr[\text{irregular}]
+ +\mathbb{E}|p_A(w_i)-\pi_A|+\mathbb{E}|p_B(w_j)-\pi_B|
  \le 4\cdot2^{-k}+2\cdot2^{-b/2}.
 $$
 
-Here we used (8), $\pi_A+\pi_B\le1$, and independence of the
-unpadded rows from $\phi$ in the comparison. This proves (24).
+Here (8) applies because the unpadded rows are independent
+of $\phi$ under the reference law. Use $\pi_A+\pi_B\le1$ and $b=2k$.
 
-In the reference experiment the two unplaced points coincide with
-probability at most $2^{-b}$ by independent padding. Otherwise their
-placed addresses have a common chunk with probability at most $2q^2/L$.
-Averaging first over the coloring for the actual reference points gives
+The two reference points coincide with probability at most $2^{-b}$.
+Otherwise their placed addresses have a common chunk with probability
+at most $2q^2/L$. For fixed reference points, placement and tape,
+averaging the coloring gives probability $\tau^2$ for opposite
+specified classes if there is no conflict and zero otherwise. Hence
 
 $$
 0\le\tau^2\mathbb{E} Z_\sigma-\mathbb{E}[J_\sigma Z_\sigma]
-       \le\tau^2(2^{-b}+2q^2/L).
+ \le\tau^2(2^{-b}+2q^2/L).
 $$
 
-Thus the left side of (23), divided by $\eta^2\tau^2$, is at
-least
+By subtraction, the left side of (23) divided by $\tau^2/4$
+is at least
 
 $$
-\gamma-4\eta-12\cdot 2^{-k}/\tau^2-2^{-b}-2q^2/L
- \ge\gamma/2 .
+\gamma-12\cdot2^{-k}/\tau^2-2^{-b}-2q^2/L
+ \ge\gamma(1-45/256)>\gamma/2 .
 $$
 
-Summing (23) over the $M k(k-1)$ choices and using
-(22) and (21) gives
-$C=\Omega_\varepsilon(M k^2\tau^2)$ since $k\tau<H_\varepsilon$.
-This is the same estimate as (12).
+The three losses in units of $\gamma/256$ are at most $12$, $1$ and
+$32$. Only the full sign needs the lower estimate on the colored gap.
+This proves (23). Sum it over the $Mk(k-1)$ ordered choices.
+Exactly one pair is selected per kept layer. Combining (22)
+and (21) yields
+
+$$
+rL(S+1)=\Omega\left(\frac{\gamma^2 Mk^2\tau^2}{(1+k\tau)^2}\right).
+$$
+
+Since $k\tau<H_\varepsilon=8192(J+1)$ and $L=O(q^2/\gamma)$, this is the
+required sparse estimate.
 
 ### 8.3. Completion of Theorem 1
 
-For $x=n/d\ge C_\varepsilon q$ with a sufficiently large constant, the choice
-$k=\lfloor x/16\rfloor$ satisfies the lower threshold of this section.
-Either (12) applies or the preceding two-row argument does.
-Since $L=O_\varepsilon(q^2)$ and $Mk^2=\Omega(xB)$ by (13),
-this gives (2). For $x<C_\varepsilon q$ and $n\ge2d+2$ use
-(14) with $t=1$ and $m\ge B/2$, and multiply by $q$ to obtain
-(3). For $n=2d+1$, (14) with $t=2$ proves
-(4). Now $q=1,r=p$ gives (1) since $x\le3$ in the
-central case. For fixed $d$ the lower bound with $p=1$ tends to infinity
-and matches the deterministic upper bound.
+Put $C_\varepsilon=32(2+\lceil\log(256/\gamma)\rceil)$.
+If $x\ge C_\varepsilon q$, then $k=\lfloor x/16\rfloor\ge 2q+\lceil\log(256/\gamma)\rceil$. Either (12) applies or
+the two-row argument applies. Since $Mk^2=\Omega(xB_d)$ by
+(13), both give
+
+$$
+4^q q^2 r(S+1)=\Omega\left(\frac{\gamma^3}{(J+1)^2}xB_d\right),
+$$
+
+establishing (2). If $x<C_\varepsilon q$ and $n\ge2d+2$,
+(14) with $t=1$ gives
+$4^q q^2 r(S+1)=\Omega(\gamma^2 B_d/(J+1)^2)$.
+Now $xB_d\le C_\varepsilon q B_d$ and $C_\varepsilon=O(J+1)$. Multiplying
+by $q$ suffices for (3) with the same factor
+$\gamma^3/(J+1)^2$, since $\gamma(J+1)\le4$.
+For $n=2d+1$ use (14) with $t=2$ and
+$m/B_d=(d+1)/(2(2d+1))\ge1/4$ for (4).
+
+For (1) take $q=1,r=p$. If $x\ge64H_\varepsilon$,
+(12) directly gives $p(S+1)=\Omega(\gamma^2 x B_d)$.
+Otherwise Theorem 8 yields
+$p(S+1)=\Omega(\gamma^2 B_d/(J+1)^2)$ and
+$x<64H_\varepsilon=O(J+1)$. This proves the stated uniform version of
+(1) without the two-row argument. At fixed positive $d$ and
+fixed error the one-pass lower bound tends to infinity, so the additive
+one does not affect the matching order of space.
 
 ## 9. Related work and open questions
 
 #### Evaluation codes
 
-Carlet [4, Chapter 9](note/references.bib) develops the algebraic immunity framework. Abbe, Shpilka and Ye [1](note/references.bib) survey Reed–Muller codes. Li et al. [12](note/references.bib) study constructions attaining optimal immunity. Our balanced construction uses a prescribed set of exchanges from the Hamming ball, with each of two parties controlling a disjoint pair of rows. Lemma 10 keeps the exact defect $|a\cap b|$ throughout that family, while Theorem 11 optimizes the number of triangular groups for the promise. Kashyap and Thangaraj [10](note/references.bib) analyze tree and trellis realizations of codes. Here each input labels coordinates of an already known code, and the algorithm decides whether each label class is a determining set.
+Carlet [5, Chapter 9](note/references.bib) develops the algebraic immunity framework. Abbe, Shpilka and Ye [1](note/references.bib) survey Reed–Muller codes. Li et al. [14](note/references.bib) study constructions attaining optimal immunity. Our balanced construction uses a prescribed set of exchanges from the Hamming ball, with each of two parties controlling a disjoint pair of rows. Lemma 10 keeps the exact defect $|a\cap b|$ throughout that family, while Theorem 11 optimizes the number of triangular groups for the promise. Kashyap and Thangaraj [11](note/references.bib) analyze tree and trellis realizations of codes. Here each input labels coordinates of an already known code, and the algorithm decides whether each label class is a determining set.
 
 #### Communication and order
 
-Razborov [15](note/references.bib) established a distributional disjointness lower bound. The information argument in Section 6 follows the method of Bar-Yossef et al. [2](note/references.bib). Chakrabarti, Cormode and McGregor [6](note/references.bib) study robust communication bounds for randomly allocated inputs, including applications to random-order streams. Our order argument uses the doubly transitive affine action to place a fixed collection of disjoint address groups against an arbitrary schedule distribution. For a fixed placement we average the sum of squared acceptance gaps over chunk colorings. Grouping indices by their first conflict-free scale then improves the dependence on the advantage.
+Razborov [17](note/references.bib) established a distributional disjointness lower bound. The information argument in Section 6 follows the method of Bar-Yossef et al. [2](note/references.bib). Chakrabarti, Cormode and McGregor [7](note/references.bib) study robust communication bounds for randomly allocated inputs, including applications to random-order streams. Our order argument uses the doubly transitive affine action to place a fixed collection of disjoint address groups against an arbitrary schedule distribution. For a fixed placement we average the sum of squared acceptance gaps over chunk colorings. Grouping indices by their first conflict-free scale then improves the dependence on the advantage.
 
 #### Rank and one-sided information
 
-Clarkson and Woodruff [7, Theorem 5.4 in the full version](note/references.bib)
-use indexing for a streaming rank bound. Sun and Wang [19](note/references.bib)
-study distributed singularity. Li et al. [14](note/references.bib) and Sherstov and
-Storozhenko [17](note/references.bib) give communication bounds for promised ranks.
-Theorem 1.1 of [17](note/references.bib) includes nonconsecutive ranks for a single sum.
-A communication bound for one block alone would not yield
-Theorem 5. We give a binary rank witness following the
-interpolation approach of [17, Section 3](note/references.bib). We use its small mass
-outside the promise to control truncated transcript probabilities.
-This proves an internal information bound on the full-rank distribution
-alone. The direct sum then uses the standard one-sided information
-argument [9, Lemma 15](note/references.bib). The relation of information and corruption
-bounds for rectangular input distributions is studied in [5](note/references.bib).
-Our two matrices are correlated when their sum is conditioned to be full.
+Clarkson and Woodruff [8, Theorem 5.4 in the full version](note/references.bib) use
+indexing in their streaming rank bound. Sun and Wang [21](note/references.bib) study
+distributed singularity. Li et al. [16, Corollary 22 of the preprint](note/references.bib)
+give a bound for distinguishing ranks $n$ and $n-1$ of a single sum
+shared among many players. Sherstov and Storozhenko [19, Theorems 1.1
+and 1.2](note/references.bib) give matching bounds for one sum and arbitrary rank gaps
+over finite fields, including a quantum lower bound. Theorem 5
+concerns classical protocols. Its parameter $M$ counts separate pairs of matrices
+with one joint decision. Our proof uses neither single-sum communication
+bound as a black box. It adapts the rank witness from [19](note/references.bib) to
+control the information charged on high blocks.
 
-#### Fixed matroids
+Braverman and Weinstein [4](note/references.bib) lower-bound information by the logarithm
+of inverse discrepancy under the same distribution. On $\mu_0$ alone
+the output is constant, so the full rectangle has discrepancy one.
+Kerenidis et al. [12](note/references.bib) relate information cost to a relaxed
+partition bound via protocols that can abort. An information lower
+bound on a mixture need not specify how much is paid on full inputs.
+Chakrabarti et al. [6](note/references.bib) analyze information and corruption under
+rectangular distributions. Conditioning a sum to be invertible makes
+its two summands correlated.
 
-For any known represented matroid on $N$ elements, two independent subsets
-suffice to track whether both restrictions have full rank. Section 2.1
-applies directly to binary matrices admitting efficient entry access.
-Sun and Woodruff [20](note/references.bib) establish a tight
-$\Omega(v\log v)$ connectivity bound on insertion streams of edges on $v$
-vertices. Connectivity asks whether the given edge set spans a graphic
-matroid. Here the stream labels the entire ground set in a preselected
-order, and both classes must span.
+The one-sided direct sum in [10, Lemma 15](note/references.bib) motivates our
+embedding. Their Lemma 16 gives a general conversion from one-sided
+cost to cost under a mixed distribution, with an additive term
+logarithmic in communication. Here the additive term in the clipping
+proof is constant because
+$I_{\mu_0}(X;Y)=\log(1/p_0)\le2$. The ingredients are a signed
+estimate against products of functions and a bound on the dependence
+of the two inputs under the law where information is measured.
+This also explains why the log of the full protocol cost does not
+enter our estimate when the list of matrices is very long.
 
-#### Remaining questions
+#### What the current constructions leave open
 
-The triangular optimum of Theorem 11 is $\Theta(N/\sqrt n)$
-at $n=2d+1$. It limits that construction only. Can a different encoding
-close the gap to $O(N)$? For growing $d$ away from the center, can one
-replace the factor $n/d$ in (1) by a larger factor matching the
-compressed address bound? For repeated passes the product bound leaves
-open whether a matching algorithm can trade passes for memory. For varying
-orders, the exponential dependence on $q$ remains. In
-Section 4.2 each row must be seen exclusively by one player,
-which costs a factor $2^{-q}$ per owner. Finally, an adaptive algorithm
-can make the cut and the schedule depend on previously observed labels.
-Neither transfer addresses that setting.
+Theorem 11 bounds triangular exchanges from one Hamming
+ball. It gives no upper bound on the size of more general encodings.
+The central one-pass gap between $N/\sqrt n$ and $N$ is still open.
+For growing degree, our layer construction reserves $3k$ coordinates.
+When $d\ge2$, the ratio of its layer count to $\binom n{d-1}$
+is at most
 
-#### Verification and availability
+$$
+\prod_{i=0}^{d-2}\left(1-\frac{3k}{n-i}\right)
+ \le \exp(-3k(d-1)/n).
+$$
 
-Lean 4 checks the kernels for both colors in Lemmas 9
-and 10, their dimensions, balance in Lemma 10, the
+This assumes $n-3k\ge d-1$. Even multiplying by $k^2$, the resulting
+count is at most $O((n/d)^2\binom n{d-1})=O(x B_d)$ by maximizing
+$u^2e^{-u}$. Tuning the number of coordinates in this construction
+alone cannot recover the factor $d$. A different use of the layers
+might do better.
+
+For repeated passes it remains open whether the lower bound admits a
+matching memory tradeoff. For changing orders, the exponential factor
+in (2)–(4) comes from exclusive ownership in the
+simulation. For instance, at fixed degree and $r=1$, (3) gives
+a vanishing right side after division by $4^q q^3$ when
+$q/\log n\to\infty$. We have no matching separation between repeating
+and changing the order. An adaptive algorithm can make the schedule
+depend on labels, invalidating the starting comparison in both
+transfers. Finally, the negative inputs have immunity exactly $d$
+even in Corollary 2. A large rank defect at degree $d$
+does not by itself imply an immunity gap below $d$.
+
+#### Scope of formal verification
+
+The streaming and communication theorems are paper proofs. This
+includes the Fourier and information estimates in
+Lemmas 3, 4 and 12, Theorem 5,
+the probabilistic comparisons in Section 4 and
+Section 8, the extremal argument in Theorem 11,
+the assembly of the active layers and the algorithms.
+Lean 4 verifies the two-color kernels and dimensions in
+Lemmas 9 and 10, balance in Lemma 10, the
 threshold equivalence and the exact immunity in those constructions.
-It also checks the local affine equations in Lemmas 6
+It checks the local affine equations for Lemmas 6
 and 14, equality of kernel dimensions in (10),
 the two-row equations, triangular uniqueness and two finite averaging
-steps. The full polynomial assembly for active layers, the triangular
-optimum, the spectral and information bounds, probabilistic simulation,
-algorithms and end-to-end streaming theorems are paper proofs.
-Sources, tests and the verification map are available at
-[khanukov/Streaming-Space-Lower-Bounds](https://github.com/khanukov/Streaming-Space-Lower-Bounds).
+steps. The companion
+[repository](https://github.com/khanukov/Streaming-Space-Lower-Bounds)
+gives the correspondence.
 
 ## A. A direct one-pass proof by parity queries
 
@@ -1331,7 +1747,7 @@ depends only on the $Mk^2$ bits of data. Given the midpoint state and the
 random tape, one can predict any one of them by choosing the appropriate
 suffix. Each conditional bit entropy is at most $H_2(\varepsilon)$, since the
 error bit and the prediction determine the true bit. Subadditivity and
-the state bound give the claim, the usual indexing argument [11](note/references.bib).
+the state bound give the claim, the usual indexing argument [13](note/references.bib).
 
 ### A.1. A general input-independent order
 
@@ -1367,6 +1783,8 @@ For any input-independent distribution on permutations and error at most $\varep
 $$
 S\ \ge\ Mk\left(\frac{\theta k}{2}(\gamma-4\theta)^2-4\right).
 $$
+
+The right side is positive precisely when $\theta k(\gamma-4\theta)^2>8$.
 
 **Proof.** Draw all entries of $A=(A_T)_{T\in\mathcal{T}}$ independently and fairly.
 Apply an independent uniform invertible affine map $\phi$ to the cube.
@@ -1404,15 +1822,15 @@ with probability at most $\varepsilon$ averaged over the tape for each fixed
 placed input. By a union bound the decoder's error is at most
 $\varepsilon+2\theta$ on average.
 
-Write $B=(R,D,Z)$, and let $b_{Tj}(B)$ be the decoder's conditional
-signed advantage. Thus $\mathbb{E} b_{Tj}\ge\gamma-4\theta$. Given $B$, the
+Write $\mathcal{D}=(R,D,Z)$, and let $b_{Tj}(\mathcal{D})$ be the decoder's conditional
+signed advantage. Thus $\mathbb{E} b_{Tj}\ge\gamma-4\theta$. Given $\mathcal{D}$, the
 late part of the parity is known and can be subtracted. The restriction
 of $u$ to $I_T$ is uniform and independent of the unknown column
 $X_{Tj}$ of length $e_T$. The other coordinates of $u$ are independent
 extra randomness. Lemma 16, followed by subadditivity, gives
 
 $$
-H(X\mid B)\le Mk+k\sum_T\mathbb{E} e_T
+H(X\mid \mathcal{D})\le Mk+k\sum_T\mathbb{E} e_T
        -\sum_{T,j}\mathbb{E}[e_T b_{Tj}^2].
 $$
 
@@ -1476,19 +1894,20 @@ $$
 
 Thus some placement separates $k\ge m/16$ coordinates. Fix all other pairs to $(0,0)$. In lexicographic order one can instead separate them all. Use first bit $u$ in Lemma 9 and first bit $d+\sum_j x_j$ modulo two in Theorem 11, extending the latter linear part to a basis.
 
-Give Alice a uniform $k$-bit vector $A$ and Bob a singleton at index $j$. The output reveals $A_j$ up to complementation, and the promise always holds. Alice sends the midpoint state $M$. For public randomness $R$, including any private coins exposed for this simulation, the binary prediction error implies $H(A_j\mid M,R)\le H_2(\varepsilon)$ for each fixed $j$. Indeed the prediction and its error bit determine $A_j$. Hence the standard one-way indexing argument [11](note/references.bib) gives
+Give Alice a uniform $k$-bit vector $A$ and Bob a singleton at index $j$. The output reveals $A_j$ up to complementation, and the promise always holds. Alice sends the midpoint state $Z$. For public randomness $R$, including any private coins exposed for this simulation, the binary prediction error implies $H(A_j\mid Z,R)\le H_2(\varepsilon)$ for each fixed $j$. Indeed the prediction and its error bit determine $A_j$. Hence the standard one-way indexing argument [13](note/references.bib) gives
 
 $$
-S\ge I(A;M\mid R)=k-H(A\mid M,R)\ge k(1-H_2(\varepsilon)).
+S\ge I(A;Z\mid R)=k-H(A\mid Z,R)\ge k(1-H_2(\varepsilon)).
 $$
 
 This proof permits the placement to depend on the fixed order. For a distribution over orders, correctness on each fixed table only controls the average error across orders. Choosing the placement after seeing the sampled order could violate that guarantee.
 
 ## References
 
-See the [numbered list](note/Streaming-AI-short.pdf#page=22) and [BibTeX database](note/references.bib).
+See the [numbered list](note/Streaming-AI-short.pdf) and [BibTeX database](note/references.bib).
 
 ## AI Disclosure
+
 OpenAI ChatGPT and Codex contributed to all sections of this manuscript,
 including mathematical constructions, proofs, literature searches,
 checking, drafting, typesetting and the Lean and Python software.
@@ -1498,5 +1917,8 @@ layered indexing, using triangular exchanges, combining matrix layers
 with a direct sum, larger rank defects, and the matroid interpretation.
 Other feedback concerned random colorings, the mixture estimate, and
 the need for polynomial-time updates.
-The author is responsible for the mathematical claims, attribution and
-presentation.
+Feedback supplied on earlier drafts also motivated a review of the
+information-complexity literature and the extension to general fields.
+The author bears full responsibility for checking every mathematical
+argument, including the steps outside the formal development, and for
+the originality, citations and presentation of the work.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1798416000}"
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1798502400}"
 mkdir -p build/paper
 cp note/Streaming-AI-short.tex build/paper/main.tex
 cp note/references.bib build/paper/

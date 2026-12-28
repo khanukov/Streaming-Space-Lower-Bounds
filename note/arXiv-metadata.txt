@@ -1,5 +1,5 @@
 Title
-Streaming Space Lower Bounds for Algebraic Immunity
+Streaming Space Lower Bounds for Algebraic Immunity and a Direct Sum for Matrix Rank
 
 Authors
 Dmitry Khanukov
@@ -11,10 +11,10 @@ Possible cross-list
 cs.DS
 
 Abstract
-A stream labels every row of a known binary Reed-Muller evaluation matrix. Deciding whether both classes span is equivalent to testing whether the algebraic immunity of a Boolean function exceeds $d$. For $1\le d<n/2$, $p$ passes over the same permutation with $S$ state bits require $p(S+1)=\Omega_\varepsilon((n/d)\binom{n}{d})$ at fixed worst-case error $\varepsilon<1/2$. The permutation may have any input-independent distribution. For fixed positive degree the one-pass complexity is therefore $\Theta_{d,\varepsilon}(n^{d+1})$ bits. A deterministic algorithm attains this bound with polynomial time per observation. We also determine the two-party communication cost of distinguishing $M$ binary matrix sums of rank $R$ from one of rank $m<R$ and the others of rank $R$. For $R\ge2$ and fixed error strictly between zero and one half the cost is $\Theta(M(1+m^2))$ bits. A sampling argument transfers the lower bound to a stream in which a row's values determine its address. At $n=2d+1$ the lower bound holds for balanced tables and a defect of one in each class. We determine the maximum size of a triangular exchange construction for this case. We also give bounds for schedules with bounded read multiplicity.
+A stream labels each row of a known binary Reed-Muller evaluation matrix. Deciding whether both classes span tests whether the algebraic immunity of an $n$-variable Boolean function exceeds $d$. For $1\le d<n/2$, $p$ passes in the same order with $S$ state bits require $p(S+1)=\Omega_\varepsilon((n/d)\binom{n}{d})$ at fixed worst-case error $\varepsilon<1/2$. The order can be drawn from any distribution independent of the labels. For fixed positive $d$ the one-pass complexity is $\Theta_{d,\varepsilon}(n^{d+1})$ bits, attained by a deterministic algorithm with polynomial time per label. At $n=2d+1$ the lower bound holds on balanced inputs and leaves a factor of order $\sqrt n$. We give separate bounds for changing orders and determine the exact capacity of a triangular exchange construction at the central degree. We also determine the two-party communication cost of testing $M$ sums of matrices over a field of order $Q$. All sums have rank $R$, or exactly one has rank $m<R$ and the others have rank $R$. For $R\ge2$ and fixed error strictly between zero and one half the cost is $\Theta(M(1+m^2\log Q))$ bits. The lower bound charges information on full-rank inputs alone in an embedded problem. A sampling argument transfers the binary case to a stream where the entries of a row determine its location.
 
 Comments
-23 pages. Selected algebraic statements in Lean 4 and reproducibility files at https://github.com/khanukov/Streaming-Space-Lower-Bounds
+28 pages. Selected algebraic statements in Lean 4 and reproducibility files at https://github.com/khanukov/Streaming-Space-Lower-Bounds
 
 Keywords
 algebraic immunity, Reed-Muller codes, data streams, rank, communication complexity
