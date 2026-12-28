@@ -1,0 +1,2 @@
+n=3: 70 midpoint cuts, 1344 ordered affine frames, minimum success 1/14
+dimension ratios through n=159 and finite chunk inequalities passed

@@ -1,0 +1,9 @@
+lean/.lake/
+__pycache__/
+*.aux
+*.out
+*.log
+*.synctex.gz
+/build/
+*.pyc
+.DS_Store

@@ -1,0 +1,12 @@
+n=3, d=1, coordinates=1, pairs=4, all
+n=4, d=1, coordinates=3, pairs=64, all
+n=5, d=1, coordinates=4, pairs=256, all
+n=5, d=2, coordinates=2, pairs=16, all
+n=6, d=2, coordinates=10, pairs=1048576, all
+n=7, d=3, coordinates=6, pairs=4096, all
+n=8, d=3, coordinates=35, pairs=100, sample
+n=9, d=4, coordinates=20, pairs=100, sample
+n=10, d=2, coordinates=36, pairs=100, sample
+rank pairs checked: 1053312
+mask recurrences checked: 65736
+majority and unrestricted-tail controls passed

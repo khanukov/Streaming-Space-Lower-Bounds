@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+unset PYTHONOPTIMIZE
+(
+  cd lean
+  lean --version
+  lake build
+  lake env lean Audit.lean
+  lake env lean --run Replay.lean
+)
+python3 -B checks/regression.py
+python3 -B checks/placement.py

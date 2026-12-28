@@ -1,0 +1,24 @@
+Title
+Streaming Space Lower Bounds for Algebraic Immunity
+
+Authors
+Dmitry Khanukov
+
+Primary category
+cs.CC
+
+Possible cross-list
+cs.DS
+
+Abstract
+Given a Boolean truth table on $n$ variables, how much memory is needed to decide if a nonzero polynomial of degree at most $d$ over $\mathbb{F}_2$ can vanish on one of its color classes? For $1 \le d < n/2$, we prove that a randomized algorithm using $p$ passes over the same ordering and $S$ bits of state must satisfy $p(S+1) = \Omega_{\varepsilon}(\binom{n}{d})$ for worst-case error $\varepsilon < 1/2$. The ordering can itself be random, with any input-independent distribution. At $n=2d+1$ our hard tables are balanced, and a single pass requires $\Omega_{\varepsilon}(2^n/\sqrt{n})$ bits. The bound holds even for distinguishing a full-rank instance from a one-dimensional rank defect. We also treat arbitrary input-independent schedules with bounded read multiplicity. We encode set disjointness by exchanging evaluation rows of a Reed-Muller code. At the self-dual threshold, four addresses per coordinate suffice. An information argument transfers the construction to random schedules. As a separate application, a deterministic linear-time test on one work tape accepts almost all tables and rejects every zero-terminal Boolean mask recurrence whose base and mask degree bounds sum to at most $n/30$.
+
+Comments
+14 pages. Lean 4 proofs of the algebraic core and reproducibility files are available at https://github.com/khanukov/Streaming-Space-Lower-Bounds
+
+Keywords
+algebraic immunity, Reed-Muller codes, streaming algorithms, communication complexity, oblivious branching programs
+
+Source and compiler
+main.tex
+XeLaTeX
