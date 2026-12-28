@@ -1,6 +1,7 @@
 import LocalRank
 import Consequences
 import Layer
+import Transfer
 #print axioms LocalRank.Slots.kernel
 #print axioms LocalRank.Slots.full_iff
 #print axioms LocalRank.concrete
@@ -22,3 +23,10 @@ import Layer
 #print axioms LocalRank.Layer.kernel
 #print axioms LocalRank.Layer.full_iff
 #print axioms LocalRank.Layer.index
+#print axioms LocalRank.Transfer.anchors_iff
+#print axioms LocalRank.Transfer.simultaneous
+#print axioms LocalRank.Transfer.lift_kernel
+#print axioms LocalRank.Transfer.lift_dimension
+#print axioms LocalRank.Transfer.owners
+#print axioms LocalRank.Transfer.two_rows
+#print axioms LocalRank.Transfer.triangular_unique

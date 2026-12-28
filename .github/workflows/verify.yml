@@ -31,6 +31,10 @@ jobs:
         shell: bash
       - run: python3 -B checks/transfer.py | diff -u logs/transfer.txt -
         shell: bash
+      - run: python3 -B checks/strengthened.py | diff -u logs/strengthened.txt -
+        shell: bash
+      - run: python3 -B checks/certificate.py | diff -u logs/certificate.txt -
+        shell: bash
   kernel:
     name: Lean build and kernel replay
     runs-on: ubuntu-24.04

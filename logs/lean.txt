@@ -1,6 +1,5 @@
 Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
-✔ [1377/1380] Built Consequences
-✔ [1379/1380] Built Layer
+✔ [1381/1382] Built Transfer
 Build completed successfully.
 'LocalRank.Slots.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LocalRank.Slots.full_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -23,6 +22,14 @@ Build completed successfully.
 'LocalRank.Layer.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LocalRank.Layer.full_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LocalRank.Layer.index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.Transfer.anchors_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.Transfer.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.Transfer.lift_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.Transfer.lift_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.Transfer.owners' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.Transfer.two_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.Transfer.triangular_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 LocalRank kernel replay and axiom audit passed (73 theorem declarations, including helpers)
 Consequences kernel replay and axiom audit passed (26 theorem declarations, including helpers)
 Layer kernel replay and axiom audit passed (12 theorem declarations, including helpers)
+Transfer kernel replay and axiom audit passed (14 theorem declarations, including helpers)

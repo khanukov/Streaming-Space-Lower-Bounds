@@ -1,4 +1,4 @@
-"""Exact finite checks for Sections 7 and 8 of the short manuscript."""
+"""Exact finite checks for the disjointness transfer."""
 from fractions import Fraction as Q
 from itertools import permutations, product
 from math import ceil

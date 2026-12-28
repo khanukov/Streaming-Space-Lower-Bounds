@@ -1,44 +1,42 @@
 # Streaming Space Lower Bounds for Algebraic Immunity
 
-**Dmitry Khanukov** · Research preprint · 27 December 2026
+**Dmitry Khanukov** · Research preprint · Revision 4 · 27 December 2026
 
-[Read the paper (PDF)](note/Streaming-AI-short.pdf) · [Proofs on GitHub](PROOF.md) · [Source and bibliography](note/) · [What Lean verifies](VERIFICATION.md)
+[Read the paper](note/Streaming-AI-short.pdf) · [Full proofs on GitHub](PROOF.md) · [Source ZIP](note/Streaming-AI-short-arXiv.zip) · [Verification map](VERIFICATION.md)
 
-A stream labels each row of a known Reed–Muller evaluation matrix with one bit. Does each of the two classes determine a codeword uniquely? On the truth table of an $n$-variable Boolean function $f$, this asks whether its algebraic immunity exceeds $d$.
+A stream reveals a binary label for every row in a known Reed–Muller evaluation matrix. Does each label class determine every codeword uniquely? On a Boolean truth table this asks whether the algebraic immunity of the function exceeds $d$.
 
-## Main result
+## Space versus passes
 
-For **every fixed positive degree** $d$ and fixed worst-case error $\varepsilon<1/2$, the one-pass space complexity is
+Let $N=2^n$, $K=\sum_{j=0}^d\binom{n}{j}$ and $1\le d<n/2$. Suppose the algorithm makes $p$ passes over the **same permutation**. It can sample that permutation from any distribution independent of the labels. With $S$ bits of state and worst-case error $\varepsilon<1/2$, Theorem 1 gives
 
 $$
-\Theta_{d,\varepsilon}(nK)=\Theta_{d,\varepsilon}(n^{d+1})\ \text{bits},
-\qquad K=\sum_{i=0}^{d}\binom{n}{i}.
+p(S+1)=\Omega_{\varepsilon}\left(\frac{n}{d}\binom{n}{d}\right).
 $$
 
-The order may have any distribution independent of the input. The bound holds even when the task is to detect a rank defect of one. Computation time between reads is unrestricted.
+For each fixed positive degree the one-pass space complexity is **$\Theta_{d,\varepsilon}(n^{d+1})$ bits**. A deterministic algorithm stores compressed basis addresses and pivot masks in $O(K\log(eN/K))$ bits. Determinant tests use polynomial time in $n,K$ per label. The lower bound permits unlimited computation.
 
-The upper bound stores the addresses of independent rows. The lower bound embeds many matrices in the truth table. Changing at most two labels asks for a parity of one column of one matrix. Even though the positions of the data rows depend on their values, a prefix must retain information about a large number of entries. Section 4 accounts explicitly for the information revealed by the locations.
+- For $n\ge 2d+2$, detecting a rank defect of one in a single class already requires the stated space. At fixed degree the pass–space bound persists for each prescribed integer defect up to $cn$ for any fixed $0<c<1/2$. Corollary 2 also quantifies the tradeoff for defects contributed by many layers.
+- At $n=2d+1$ the inputs may be balanced, with either both ranks full or both deficient by one. The bound is $\Omega_\varepsilon(N/\sqrt n)$ on the product, leaving a factor of order $\sqrt n$ in one pass.
+- For changing orders, let a base word containing each address at most $q$ times be repeated $r$ times. Away from the central case the bound becomes $4^q q^3 r(S+1)=\Omega_\varepsilon((n/d)\binom{n}{d})$. The exponent of $q$ drops from three to two when $n/d\ge C_\varepsilon q$. The central version has $16^q q^2$ in place of $4^q q^3$. Adaptive schedules are outside this model.
 
-| Setting | Lower bound for fixed error | Reference |
-| --- | --- | --- |
-| One permutation, fixed $d$ | $S=\Omega_{d,\varepsilon}(n^{d+1})$, tight | Theorems 1 and 6 |
-| One permutation repeated $p$ times, $1\le d<n/2$ | $p(S+1)=\Omega_\varepsilon(\binom{n}{d})$ | Theorem 2 |
-| Balanced tables at $n=2d+1$, one pass | $S=\Omega_\varepsilon(2^n/\sqrt n)$ | Theorem 2 |
-| One permutation repeated $p$ times, $d=1$ | $p(S+1)=\Omega_\varepsilon(n^2)$ | Theorem 12 |
+## Two ingredients
 
-Theorem 2 also covers changing orders with bounded read multiplicity. Corollary 11 isolates the transfer under double transitivity and a local disjointness encoding. The proofs require input-independent schedules. Closing the central gap and obtaining the extra factor of $n$ in the pass–space product for fixed $d\ge2$ remain open here.
+**One low rank among many sums.** Alice and Bob each hold $M$ binary square matrices. In Theorem 5 they must distinguish all corresponding sums having rank $R$ from one having rank $m<R$ and the rest rank $R$. For $R\ge2$ and fixed error strictly between zero and one half, the public-coin communication cost is $\Theta_\varepsilon(M(1+m^2))$. The proof charges information on the distribution where every sum is full rank in the smaller embedded instance. Sections 4 and 8 handle the dependence of a row's location on its entries.
+
+**Triangular exchanges.** Theorem 11 gives exactly $\binom{2d}{d}/2$ groups for triangular exchanges from the central Hamming ball. For $n=11$ the [certificate](checks/central-11.csv) lists 126 groups on 504 distinct addresses. The optimum applies to the stated exchange construction. The original construction of Lemma 10 retains the exact defect at arbitrary intersection sizes.
 
 ## Manuscript and code
 
 | Material | Files |
 | --- | --- |
-| Current manuscript | [13-page PDF](note/Streaming-AI-short.pdf), [standard LaTeX article](note/Streaming-AI-short.tex), [13 references](note/references.bib) |
-| Preprint preparation | [pdfLaTeX and BibTeX source ZIP](note/Streaming-AI-short-arXiv.zip), [metadata](note/arXiv-metadata.txt) |
-| Lean 4 | [Local kernel arguments](lean/LocalRank.lean), [dimensions and immunity](lean/Consequences.lean), [parity and indexing equations](lean/Layer.lean) |
-| Checks | [Scope and limitations](VERIFICATION.md), [finite tests](checks/), [logs](logs/), [GitHub Actions](.github/workflows/verify.yml) |
+| Current article | [PDF, 23 pages](note/Streaming-AI-short.pdf), [LaTeX](note/Streaming-AI-short.tex), [20 references](note/references.bib) |
+| Preprint preparation | [pdfLaTeX and BibTeX archive](note/Streaming-AI-short-arXiv.zip), [metadata](note/arXiv-metadata.txt) |
+| Lean 4 | [Local kernels](lean/LocalRank.lean), [dimensions and immunity](lean/Consequences.lean), [one-pass equations](lean/Layer.lean), [matrix transfer](lean/Transfer.lean) |
+| Reproduction | [Scope of checks](VERIFICATION.md), [test suites](checks/), [logs](logs/), [GitHub Actions](.github/workflows/verify.yml) |
 | Citation | [CITATION.cff](CITATION.cff), [BibTeX](note/cite-this-work.bib) |
 
-The complete mathematical arguments are in the paper. The Lean project verifies selected results. The entropy, communication, distributional and streaming arguments remain paper proofs.
+The complete proofs are in the paper. Lean checks selected algebraic and averaging statements. Information theory, probability, the protocol simulations and the streaming theorems remain paper proofs. See the final AI Disclosure for the role of AI tools. The [previous revision](https://github.com/khanukov/Streaming-Space-Lower-Bounds/tree/6454c9f900c2e77b2bd0551e470a7146c94ae577) is available for comparison. The current article keeps the existing filenames for stable links.
 
 ## Build and check
 
@@ -50,16 +48,18 @@ python3 -B scripts/check_paper.py
 bash scripts/build_paper.sh
 ~~~
 
-The Python script checks the source archive, cross-references and bibliography keys. The build writes the PDF to `build/paper/main.pdf`. To update the tracked PDF and ZIP after a source edit, run `python3 -B scripts/package_note.py`. The source archive consists of `main.tex` and `references.bib`.
+The Python script checks packaging and consistency of the preprint fields, cross-references, bibliography keys and Markdown source hash. The build writes the PDF to `build/paper/main.pdf`. To regenerate the PDF, ZIP, Markdown proof and submission fields after a source edit, run `python3 -B scripts/package_note.py`. The source archive consists of `main.tex` and `references.bib`.
 
 ~~~sh
 (cd lean && lake exe cache get Mathlib.Data.Finset.Powerset Mathlib.Data.ZMod.Basic Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Tactic.Ring Mathlib.LinearAlgebra.Dimension.Constructions Mathlib.Algebra.Field.ZMod Mathlib.Data.Fintype.Powerset Mathlib.Algebra.BigOperators.Ring.Finset)
 bash verify.sh
 ~~~
 
-The second command builds the Lean modules, audits axioms, replays the proofs and runs the Python checks. The finite suites use the standard library and can also be run individually.
+The second command builds the Lean modules, audits axioms, replays the proofs and runs the Python checks. The finite suites use the Python standard library and can also be run individually.
 
 ~~~sh
+python3 -B checks/strengthened.py
+python3 -B checks/certificate.py
 python3 -B checks/layers.py
 python3 -B checks/transfer.py
 python3 -B checks/regression.py

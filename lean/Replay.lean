@@ -52,3 +52,11 @@ def main : IO Unit := do
     `LocalRank.Layer.kernel,
     `LocalRank.Layer.full_iff,
     `LocalRank.Layer.index]
+  verifyModule `Transfer [
+    `LocalRank.Transfer.anchors_iff,
+    `LocalRank.Transfer.simultaneous,
+    `LocalRank.Transfer.lift_kernel,
+    `LocalRank.Transfer.lift_dimension,
+    `LocalRank.Transfer.owners,
+    `LocalRank.Transfer.two_rows,
+    `LocalRank.Transfer.triangular_unique]

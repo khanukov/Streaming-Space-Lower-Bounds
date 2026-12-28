@@ -14,3 +14,5 @@ python3 -B checks/placement.py
 python3 -B checks/averaging.py
 python3 -B checks/layers.py
 python3 -B checks/transfer.py
+python3 -B checks/strengthened.py
+python3 -B checks/certificate.py

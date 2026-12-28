@@ -1,0 +1,29 @@
+square matrices, all orders 1 to 4: 66066
+basis updates compared with elimination: 23400
+central n= 3, groups=   1, chain checked, both-rank tests=4
+central n= 5, groups=   3, chain checked, both-rank tests=54
+central n= 7, groups=  10, chain checked, both-rank tests=255879
+central n= 9, groups=  35, chain checked, both-rank tests=70
+central n=11, groups= 126, chain checked, both-rank tests=252
+central n=13, groups= 462, chain checked, both-rank tests=0
+central n=15, groups=1716, chain checked, both-rank tests=0
+exchange coefficients and dummy-set equivalences: 1118480
+Fourier order 2: all 16 coefficients, vanish up to rank 0
+Fourier order 3: all 512 coefficients, vanish up to rank 1
+Fourier order 4: all 65536 coefficients, vanish up to rank 2
+signed moments and tail, 6 orders and all smaller ranks >= 96 there
+rectangular full-row-rank spectra, exact coefficients checked: 70510
+low-rank disjointness encodings and four input pairs: 19796
+two-slot half coupling and empty conditional fibers: 256
+row lift 1 to 2, all inputs and all left kernels: 4 draws
+row lift 1 to 3, all inputs and all left kernels: 16 draws
+row lift 2 to 4, all inputs and all left kernels: 9216 draws
+row lift 2 to 5, all inputs and all left kernels: 147456 draws
+right action in dimension 2: 5 left-kernel orbits
+right action in dimension 3: 16 left-kernel orbits
+padded layers, both colors and lower degree: 308 duplicate locations: 869
+ownership mixtures on two payloads with four pads, exact checks: 13122
+thinned ownership and weighted sampling: 2640 coin outcomes
+compressed canonical basis, exact per-prefix comparisons: 3840
+toy private-coin protocols, normalization and binary KL bound: 24
+All finite checks passed. These tests do not prove the asymptotic theorems.

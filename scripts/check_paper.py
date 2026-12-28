@@ -1,5 +1,6 @@
 """Check source packaging and reference consistency. This does not check mathematical proofs."""
 from pathlib import Path
+from hashlib import sha256
 import re
 import zipfile
 
@@ -9,6 +10,16 @@ ROOT = Path(__file__).resolve().parents[1]
 def require(condition, message):
     if not condition:
         raise SystemExit(message)
+
+
+def preprint_fields(tex):
+    """Convert only the manuscript's abstract macros to standard arXiv notation."""
+    title = re.search(r'\\title\{([^}]+)\}', tex)[1].replace('\\\\', ' ')
+    author = re.search(r'\\author\{([^}]+)\}', tex)[1]
+    abstract = tex.split(r'\begin{abstract}')[1].split(r'\end{abstract}')[0]
+    abstract = ' '.join(abstract.split()).replace('--','-')
+    abstract = abstract.replace(r'\eps', r'\varepsilon').replace(r'\binom nd', r'\binom{n}{d}')
+    return title, author, abstract
 
 
 def check_bundle(folder, stem, archived=False):
@@ -38,6 +49,21 @@ def check_bundle(folder, stem, archived=False):
         require(all(z.read(key) == value for key,value in expected.items()), 'Stale submission ZIP')
     meta = (path / 'arXiv-metadata.txt').read_text(encoding='ascii')
     require('Dmitry Khanukov' in meta and 'Dmitry Khanukov' in tex, 'Author mismatch')
+    if not archived:
+        title, author, abstract = preprint_fields(tex)
+        for heading, value in (('Title',title), ('Authors',author), ('Abstract',abstract)):
+            require(heading+'\n'+value+'\n\n' in meta, f'Check preprint field {heading}')
+        require(author == 'Dmitry Khanukov' and tex.count(r'\author{') == 1, 'Check authorship')
+        require(len(abstract) <= 1920, 'Check abstract length')
+        cff = (ROOT / 'CITATION.cff').read_text()
+        cite = (path / 'cite-this-work.bib').read_text()
+        require(title in cff and title in cite, 'Title mismatch')
+        rev = re.search(r'version: "[^"]+-rc(\d+)"', cff)[1]
+        require(all('revision '+rev+',' in entry for entry in (cff, cite)), 'Revision mismatch')
+        proof = (ROOT / 'PROOF.md').read_text()
+        require('tex-sha256 '+sha256(tex_bytes).hexdigest() in proof, 'Regenerate PROOF.md')
+        require('Revision '+rev+' ' in proof, 'Check Markdown revision')
+        require('TODO' not in tex and 'FIXME' not in tex, 'Unresolved placeholder')
     require('AI Disclosure' in tex, 'Missing disclosure')
     pdf = (path / f'{stem}.pdf').read_bytes()
     require(pdf.startswith(b'%PDF-') and pdf.rstrip().endswith(b'%%EOF'), 'Invalid PDF header or footer')
