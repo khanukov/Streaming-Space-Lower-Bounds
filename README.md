@@ -1,14 +1,21 @@
 # Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes
 
-**Dmitry Khanukov** · Research manuscript · Revision 8 · 28 December 2026
+**Dmitry Khanukov** · Zenodo preprint · Revision 8 · 28 December 2026
+
+**[Preprint DOI 10.5281/zenodo.25730014](https://doi.org/10.5281/zenodo.25730014)** · [View on Zenodo](https://zenodo.org/records/25730014) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 [Paper, 16 pages](note/Streaming-AI-short.pdf) · [Full proofs](PROOF.md) · [Submission source](note/Streaming-AI-short-arXiv.zip) · [BibTeX](note/cite-this-work.bib) · [Verification map](VERIFICATION.md)
 
-[Release v1.0.0](https://github.com/khanukov/Streaming-Space-Lower-Bounds/releases/tag/v1.0.0) · [Zenodo archive](https://zenodo.org/records/25722651) · [DOI 10.5281/zenodo.25722651](https://doi.org/10.5281/zenodo.25722651)
-
-The [BibTeX file](note/cite-this-work.bib) has two entries. Cite `khanukov2026streaming` for the manuscript and `khanukov2026streamingArchive` for the verification archive. The DOI above identifies the v1.0.0 archive. The [concept DOI](https://doi.org/10.5281/zenodo.25722650) covers all versions of the archive.
-
 A stream assigns each coordinate of a known linear code to one of two receivers. Can each receiver recover every codeword? Even if one receiver gets exactly the dimension of the code in coordinates and the other is guaranteed to span, testing the first set can still require as much memory as keeping a basis of addresses.
+
+## Citation
+
+For the results, cite the preprint. If you use the proofs or scripts in [release v1.0.0](https://github.com/khanukov/Streaming-Space-Lower-Bounds/releases/tag/v1.0.0), cite the verification archive as well.
+
+| Work | DOI for this version | [BibTeX key](note/cite-this-work.bib) | All versions |
+| --- | --- | --- | --- |
+| Preprint, revision 8 | [10.5281/zenodo.25730014](https://doi.org/10.5281/zenodo.25730014) | `khanukov2026streaming` | [Preprint versions](https://doi.org/10.5281/zenodo.25730013) |
+| Verification archive, v1.0.0 | [10.5281/zenodo.25722651](https://doi.org/10.5281/zenodo.25722651) | `khanukov2026streamingArchive` | [Archive versions](https://doi.org/10.5281/zenodo.25722650) |
 
 ## Results
 

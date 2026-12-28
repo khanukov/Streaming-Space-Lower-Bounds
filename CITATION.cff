@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-message: "Please cite the accompanying manuscript and identify the version used."
+message: "Please cite the Zenodo preprint for the results. Cite the software archive separately if you use the verification materials."
 type: software
 repository-code: "https://github.com/khanukov/Streaming-Space-Lower-Bounds"
 license: MIT
 title: "Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes"
 version: "1.0.0"
 doi: "10.5281/zenodo.25722651"
-date-released: 2026-12-28
+date-released: "2026-12-28"
 abstract: >-
   This archive contains revision 8 of the research manuscript and its
   verification materials. The paper studies how much memory is needed to
@@ -27,12 +27,21 @@ keywords:
 authors:
   - family-names: "Khanukov"
     given-names: "Dmitry"
+    orcid: "https://orcid.org/0000-0002-2693-4835"
 preferred-citation:
   type: unpublished
+  status: preprint
   title: "Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes"
+  version: "Revision 8"
+  date-published: "2026-12-28"
   year: 2026
   authors:
     - family-names: "Khanukov"
       given-names: "Dmitry"
-  url: "https://github.com/khanukov/Streaming-Space-Lower-Bounds/blob/v1.0.0/note/Streaming-AI-short.pdf"
-  notes: "Research manuscript, revision 8, 28 December 2026. Archived with the verification materials at https://doi.org/10.5281/zenodo.25722651"
+      orcid: "https://orcid.org/0000-0002-2693-4835"
+  publisher:
+    name: Zenodo
+  license: CC-BY-4.0
+  doi: "10.5281/zenodo.25730014"
+  url: "https://zenodo.org/records/25730014"
+  notes: "Zenodo preprint, revision 8, 28 December 2026."

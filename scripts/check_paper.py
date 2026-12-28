@@ -1,6 +1,7 @@
 """Check source packaging and reference consistency. This does not check mathematical proofs."""
 from pathlib import Path
 from hashlib import sha256
+import json
 import re
 import zipfile
 
@@ -31,6 +32,25 @@ def preprint_fields(tex):
     abstract = ' '.join(abstract.split()).replace('--','-')
     abstract = abstract.replace(r'\eps', r'\varepsilon').replace(r'\binom nd', r'\binom{n}{d}')
     return title, author, abstract
+
+
+def check_citation_dois(path, cff, cite, meta):
+    """Keep the preprint and its companion software separately citable."""
+    record = json.loads((path / 'zenodo-preprint.json').read_text(encoding='utf-8'))['metadata']
+    paper = record['doi']
+    archives = [r['identifier'] for r in record['related_identifiers']
+                if r['relation'] == 'isSupplementedBy' and r['resource_type'] == 'software']
+    require(len(archives) == 1 and paper not in archives, 'Expected a distinct software DOI')
+    archive = archives[0]
+    software, _, preferred = cff.partition('preferred-citation:')
+    entries = dict(re.findall(r'^@\w+\{(\w+),\n(.*?)^\}', cite, re.M | re.S))
+    for key, doi, block in [('khanukov2026streaming', paper, preferred),
+                            ('khanukov2026streamingArchive', archive, software)]:
+        require(re.findall(r'^[ \t]*doi: "([^"]+)"$', block, re.M) == [doi],
+                f'Check CITATION.cff DOI for {key}')
+        require(re.findall(r'^\s*doi\s*=\s*\{([^}]+)\}', entries.get(key, ''), re.M) == [doi],
+                f'Check BibTeX DOI for {key}')
+        require('https://doi.org/' + doi in meta, f'Missing link for {key} in arXiv metadata')
 
 
 def check_bundle(folder, stem, archived=False):
@@ -68,6 +88,7 @@ def check_bundle(folder, stem, archived=False):
         require(len(abstract) <= 1920, 'Check abstract length')
         cff = (ROOT / 'CITATION.cff').read_text()
         cite = (path / 'cite-this-work.bib').read_text()
+        check_citation_dois(path, cff, cite, meta)
         require(title in cff and title in cite, 'Title mismatch')
         rev = manuscript_revision(cff)
         require(all('revision '+rev+',' in entry for entry in (cff, cite)), 'Revision mismatch')

@@ -13,7 +13,7 @@ For generalized Reed–Muller and Grassmann codes, the paper proves a tight one-
 - [Original citation bundled with the release](https://github.com/khanukov/Streaming-Space-Lower-Bounds/releases/download/v1.0.0/cite-this-work.bib)
 - [Checksums for the three files](https://github.com/khanukov/Streaming-Space-Lower-Bounds/releases/download/v1.0.0/SHA256SUMS.txt)
 
-For citations, use the [updated BibTeX file](note/cite-this-work.bib). It includes the [Zenodo DOI for the v1.0.0 archive](https://doi.org/10.5281/zenodo.25722651) assigned after release.
+For the paper, cite [the Zenodo preprint, revision 8](https://doi.org/10.5281/zenodo.25730014) (CC BY 4.0). The [v1.0.0 verification archive](https://doi.org/10.5281/zenodo.25722651) has a separate DOI and the MIT license. The [updated BibTeX file](note/cite-this-work.bib) contains both citations.
 
 The [versioned source tree](https://github.com/khanukov/Streaming-Space-Lower-Bounds/tree/v1.0.0) contains the proofs, Lean 4 project, 13 Python check suites, recorded outputs and build instructions. Lean verifies selected algebraic statements. The main complexity theorems are proved in the paper. See the [verification map](https://github.com/khanukov/Streaming-Space-Lower-Bounds/blob/v1.0.0/VERIFICATION.md) for the scope of the checks.
 
