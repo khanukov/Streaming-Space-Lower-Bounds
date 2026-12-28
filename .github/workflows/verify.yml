@@ -37,6 +37,8 @@ jobs:
         shell: bash
       - run: python3 -B checks/revision.py | diff -u logs/revision.txt -
         shell: bash
+      - run: python3 -B checks/families.py | diff -u logs/families.txt -
+        shell: bash
   kernel:
     name: Lean build and kernel replay
     runs-on: ubuntu-24.04

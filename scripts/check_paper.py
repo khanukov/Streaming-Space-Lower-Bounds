@@ -14,7 +14,7 @@ def require(condition, message):
 
 def preprint_fields(tex):
     """Convert only the manuscript's abstract macros to standard arXiv notation."""
-    title = re.search(r'\\title\{([^}]+)\}', tex)[1].replace('\\\\', ' ')
+    title = re.search(r'\\title\{([^}]+)\}', tex)[1].replace('\\\\', ' ').replace('--','-')
     author = re.search(r'\\author\{([^}]+)\}', tex)[1]
     abstract = tex.split(r'\begin{abstract}')[1].split(r'\end{abstract}')[0]
     abstract = ' '.join(abstract.split()).replace('--','-')

@@ -16,6 +16,7 @@ if (ROOT / 'build/paper/main.tex').read_text() != tex:
 numbers = dict(re.findall(r'\\newlabel\{([^}]+)\}\{\{([^}]*)\}', aux))
 cites = dict(re.findall(r'\\bibcite\{([^}]+)\}\{\{(\d+)\}', aux))
 doc = tex.split(r'\begin{abstract}')[1].split(r'\end{document}')[0]
+doc = doc.replace(r"\v{s}",'š')
 doc = doc.replace(r'\end{abstract}', '').replace('~', ' ').replace('--', '–')
 doc = re.sub(r'\\eqref\{(\w+)\}', lambda a: '('+numbers[a[1]]+')', doc)
 doc = re.sub(r'\\ref\{(\w+)\}', lambda a: numbers[a[1]], doc)
@@ -148,9 +149,9 @@ tags = re.findall(r'\\tag\{([^}]+)\}', doc)
 expected = [str(i+1) for i in range(len(equations))]
 if not equations or equations != expected or tags != expected:
     raise SystemExit(f'Check equation numbering. TeX {equations}, Markdown {tags}')
-header = """# Streaming Space Lower Bounds for Algebraic Immunity and a Direct Sum for Matrix Rank
+header = """# Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes
 
-**Dmitry Khanukov** · Revision 5 · 28 December 2026
+**Dmitry Khanukov** · Revision 6 · 28 December 2026
 
 [Typeset article](note/Streaming-AI-short.pdf) · [Source](note/Streaming-AI-short.tex) · [Formalization map](VERIFICATION.md)
 

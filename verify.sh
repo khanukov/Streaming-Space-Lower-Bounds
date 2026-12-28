@@ -17,3 +17,4 @@ python3 -B checks/transfer.py
 python3 -B checks/strengthened.py
 python3 -B checks/certificate.py
 python3 -B checks/revision.py
+python3 -B checks/families.py

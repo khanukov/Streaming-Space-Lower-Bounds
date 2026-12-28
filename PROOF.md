@@ -1,34 +1,40 @@
-# Streaming Space Lower Bounds for Algebraic Immunity and a Direct Sum for Matrix Rank
+# Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes
 
-**Dmitry Khanukov** · Revision 5 · 28 December 2026
+**Dmitry Khanukov** · Revision 6 · 28 December 2026
 
 [Typeset article](note/Streaming-AI-short.pdf) · [Source](note/Streaming-AI-short.tex) · [Formalization map](VERIFICATION.md)
 
 ## Abstract
 
-<!-- tex-sha256 7572ab213876955e156e65e969ab384608729dc36fc3a16dad3f2db0f29bc26d -->
+<!-- tex-sha256 8eef24069b56d52a96370a403eb9dbba16301f1c0a35049e47cd0d1eee446988 -->
 
-A stream labels each row of a known binary Reed–Muller evaluation matrix.
-Deciding whether both classes span tests whether the algebraic immunity
-of an $n$-variable Boolean function exceeds $d$. For $1\le d<n/2$,
-$p$ passes in the same order with $S$ state bits require
-$p(S+1)=\Omega_\varepsilon((n/d)\binom{n}{d})$ at fixed worst-case error
-$\varepsilon<1/2$. The order can be drawn from any distribution independent
-of the labels. For fixed positive $d$ the one-pass complexity is
-$\Theta_{d,\varepsilon}(n^{d+1})$ bits, attained by a deterministic algorithm
-with polynomial time per label. At $n=2d+1$ the lower bound holds on
-balanced inputs and leaves a factor of order $\sqrt n$. We give separate
-bounds for changing orders and determine the exact capacity of a
-triangular exchange construction at the central degree.
+A binary stream assigns each coordinate of a known linear code to
+one of two receivers. Can each receiver recover every codeword?
+For binary Reed–Muller codes of degree $d$ this asks whether a Boolean
+function has algebraic immunity greater than $d$. With $1\le d<n/2$,
+$p$ passes in the same order and worst-case error $\varepsilon<1/2$, the
+state size $S$ satisfies $p(S+1)=\Omega_\varepsilon((n/d)\binom{n}{d})$.
+The algorithm may draw the order from any distribution independent
+of the labels. We also give bounds for changing, preselected orders.
+At $n=2d+1$ the lower bound holds for balanced tables and leaves a
+factor of order $\sqrt n$ in one pass.
 
-We also determine the two-party communication cost of testing $M$ sums
-of matrices over a field of order $Q$. All sums have rank $R$, or
-exactly one has rank $m<R$ and the others have rank $R$. For $R\ge2$
-and fixed error strictly between zero and one half the cost is
-$\Theta(M(1+m^2\log Q))$ bits. The lower bound charges information on
-full-rank inputs alone in an embedded problem. A sampling argument
-transfers the binary case to a stream where the entries of a row
-determine its location.
+For every fixed positive $d$, both degree-$d$ Reed–Muller codes on
+$n$ variables and Grassmann codes on $d$-subspaces of an $n$-space
+over a field of order $Q$ have one-pass complexity
+$\Theta_{d,\varepsilon}(n^{d+1}\log Q)$ bits, uniformly in $Q$.
+The lower bound holds when one set has size equal to the code
+dimension and its complement is guaranteed to span.
+
+The proof transfers a communication bound to streams in which a row's
+entries determine its location. A sampling rule preserves the input
+law exactly on all full-rank blocks. For Grassmann codes we obtain the
+needed concentration from intersections of random subspaces.
+The communication problem asks whether all $M$ matrix sums have rank
+$R$ or exactly one has rank $m<R$ and the rest rank $R$. For $R\ge2$
+and fixed error strictly between zero and one half we obtain
+$\Theta(M(1+m^2\log Q))$ bits by charging information on full-rank
+inputs alone in an embedded problem.
 
 ## 1. Introduction
 
@@ -44,7 +50,7 @@ a matrix. If the ground set of a represented matroid is known, an
 independent subset of each class suffices. Storing an element by its
 address takes only $\log N$ bits on a ground set of size $N$. As a point
 of comparison, connectivity asks whether an edge set spans a graphic
-matroid. Sun and Woodruff [22](note/references.bib) give a tight $\Omega(v\log v)$
+matroid. Sun and Woodruff [33](note/references.bib) give a tight $\Omega(v\log v)$
 bound on $v$ vertices for insertion streams. Our stream visits an entire
 known ground set in a prescribed order, including positions whose label
 excludes them from the first class. Both classes must span. A lower bound
@@ -54,9 +60,32 @@ For a binary Reed–Muller code the coordinate labels are the truth table
 of a Boolean function. The two restrictions are determining sets precisely
 when the algebraic immunity of the function exceeds the degree cutoff.
 This gives a streaming problem associated with a familiar offline
-invariant [5, 9](note/references.bib). At every fixed positive degree our lower bound
+invariant [7, 12](note/references.bib). At every fixed positive degree our lower bound
 matches the space for storing basis addresses in one pass. It also gives
 a pass–space product lower bound when the order is reused.
+
+#### Beyond binary evaluations
+
+The same one-bit question makes sense for a code over any finite
+field of order $Q$. Theorem 15 gives matching one-pass bounds at fixed
+degree for both generalized Reed–Muller codes and Grassmann codes.
+In the latter case each label describes a subspace and the row
+consists of its maximal minors. We can promise that one receiver
+gets exactly the dimension of the code in coordinates and the other
+can always decode. Thus even verifying a candidate information set
+costs as much space, up to constants at fixed degree, as storing
+an entire basis by address. More precisely, if the dimension is $D$,
+then for fixed error and sufficiently large $n/d$ we prove
+
+$$
+p(S+1)=\Omega_\varepsilon((n/d)D\log Q)
+$$
+
+for both families, with the additional condition $n\ge16d^2$ for
+Grassmann codes. Even a prescribed rank loss between one and
+$\lfloor n/(2048d)\rfloor$ suffices. The argument works for growing
+fields. On the Grassmannian the ambient dimension is $n$ and the
+subspaces have dimension $d$.
 
 #### Which orders are covered
 
@@ -76,21 +105,22 @@ the independence used to place a hard table is lost.
 
 #### A direct sum for matrix rank
 
-Sherstov and Storozhenko [19, Theorems 1.1 and 1.2](note/references.bib) determine the
+Sherstov and Storozhenko [30, Theorems 1.1 and 1.2](note/references.bib) determine the
 cost of distinguishing two ranks of a single sum over any finite field.
-Li et al. [16](note/references.bib) study, among other questions, a single sum with
+Li et al. [24](note/references.bib) study, among other questions, a single sum with
 many contributors. In Theorem 5 two parties contribute to
 *many* sums. Only one may have low rank, and one output bit
 suffices. A bound for one sum does not specify the information spent
 on blocks that have the high rank.
 
-We adapt the rank interpolation method of [19](note/references.bib). The key estimate,
+The large-rank estimate in Lemma 3 is a specialization
+of the signed witness in [30](note/references.bib). The key estimate,
 Lemma 4, bounds internal information on a specified
 full-rank law even when the protocol is only required to be accurate
 on average under each of two laws. The proof clips the two likelihood
 factors of each transcript and measures the discarded mass on full
-inputs. The direct sum uses the embedding of [10, Lemma 15](note/references.bib).
-Section 3 gives a self-contained argument without any
+inputs. The direct sum uses the embedding of [17, Lemma 15](note/references.bib).
+Section 3 and Appendix C give a proof without any
 dependence on the number of rounds or an additive logarithm of the
 communication cost.
 
@@ -104,14 +134,49 @@ A rule for sampling these coordinates reproduces the reference law
 exactly in every full layer. Thus only the defective layer can contribute
 error to the main comparison.
 
+#### How an address can contain a private row
+
+Consider a single block of $k$ rows and a fixed cut of the chosen
+permutation. If a row value $w$ had just one possible address, the
+players might need to know $w$ to decide who can supply it. Instead
+give each $w$ many addresses indexed by a padding variable $v$. Suppose
+at least a quarter of each such fiber lies on each side. Before seeing
+$w$, assign a row to either side with probability $1/4$ each, leaving
+probability $1/2$ for a public row. A private row chooses $v$ uniformly
+from its side. A public row draws from the unused mass of the uniform
+law on $v$. At an address on a side occupying fraction $u$ of the
+fiber, the private branch has already used fraction $1/(4u)$ of the
+target mass, at most one. The mixture is therefore exactly uniform.
+
+A second issue is that the matrix itself is formed after choosing
+which slots are private. The block matrix (10) puts the
+two inputs in separate rows. Right multiplication by a random
+invertible matrix makes every full-rank output uniform for every
+successful assignment of slots. On failure we can simply generate
+a full-rank block publicly. This leaves precisely one possible source
+of error on the promise, irrespective of the number of blocks.
+
+#### What replaces double transitivity
+
+Lemma 14 isolates a variance condition on the fraction of a
+padding fiber landing in a fixed class. It needs no independence across
+layers. In the Grassmannian, two points retain their intersection
+dimension under the group action. To obtain concentration we perturb
+every basis vector of a subspace into extra coordinates. Two independent
+perturbations then have zero intersection with high probability, as do
+two uniform subspaces. On these pairs the action is transitive.
+The extra coordinates disappear from the rank test because the
+corresponding exterior coordinates already have fixed basis rows.
+
 #### At the central degree
 
 Both classes must be bases whenever both span. We use exchanges from
-the Hamming ball, whose coefficient matrix was studied in [15](note/references.bib).
-Theorem 11 determines the largest triangular family of such
-exchanges. The upper bound encodes binary carries as intersections of
-sets and uses the skew set-pair bound [18](note/references.bib). A recursive ordering
-of adjacent layers attains it.
+the Hamming ball, whose coefficient matrix was studied in [23](note/references.bib).
+For the two middle layers its triangular size is known from Grundy
+total domination in Kneser graphs [6](note/references.bib). Theorem 11
+extends this bound to the entire exchange matrix by encoding binary
+carries as set intersections. A recursive ordering attains it with
+ones also on the first subdiagonal, which supplies the two-bit test.
 
 #### Reading guide
 
@@ -119,7 +184,10 @@ Section 2 states the results, compares space bounds and
 gives a deterministic algorithm. Section 3 can be read
 independently for the rank problem, with the elementary communication
 estimate in Section 6 for small parameters.
-Sections 4–8 prove the streaming bounds.
+Sections 4–8 prove the binary bounds.
+Section 9 extracts the transfer and applies it to both
+families over general fields. It uses Sections 3 and 4
+and is independent of the central exchange construction.
 Appendix A gives a separate one-pass argument with an explicit
 constant using parity queries. Appendix B gives shorter
 indexing bounds when a fixed permutation is known.
@@ -278,7 +346,7 @@ $$
 Indeed, $I+tH$ is invertible over formal series and its inverse is
 $\sum_{i\ge0}t^iH^i$ in characteristic two. The Schur complement proves
 (5), including singular $H$. This is the Berkowitz recurrence in
-reversed polynomial order [3, 20](note/references.bib). The coefficient at index
+reversed polynomial order [3, 31](note/references.bib). The coefficient at index
 $h+1$ is $\det D$. Iterate a single row vector by multiplication with $H$,
 using two buffers. The vectors and polynomials cost $O(K)$ bits. Each
 determinant takes $O(K^4)$ entry evaluations and field operations.
@@ -336,7 +404,8 @@ Symbols used in the local arguments have the following scope.
 ## 3. The cost of finding one low rank
 
 Work in this section over an arbitrary finite field $\mathbb F_Q$ of
-order $Q$. The rest of the paper uses the binary field. Alice and Bob
+order $Q$. Section 9 and Appendix C
+also work over this field. Alice and Bob
 hold lists of matrices and need only one decision bit. If all but one
 block are filled in with high-rank inputs, information revealed only on a
 low-rank block would not add up across the list. Our first goal is
@@ -351,8 +420,9 @@ this event before conditioning. Equivalently, draw $X$ uniformly,
 draw a uniform sum of the prescribed rank independently, then subtract
 $X$ to obtain $Y$. Both marginals are uniform. Let $\delta\ge1$ and
 $m=\ell-\delta$. We follow the interpolation approach of
-Sherstov and Storozhenko [19, Section 3](note/references.bib). We include a proof with
-the normalization and tail bound needed below.
+Sherstov and Storozhenko [30, Section 3](note/references.bib). The first estimate below
+is a direct consequence of their proof. We give the substitution here
+and an elementary derivation of both estimates in Appendix C.
 
 ### Lemma 3
 
@@ -368,123 +438,40 @@ where the norms use $U_G$. For any $m\ge1$, the weights $w_0=1$,
 $w_\delta=-1$, zero elsewhere, give the same inequality with $16/Q$
 in place of $Q^{-m^2/32}$.
 
-**Proof.**
-
-#### Interpolation
-
-For the first assertion let $h=\lfloor m/4\rfloor$ and
-$J_*=\{\delta\}\cup\{\delta+12+i:0\le i<h\}$.
-The largest index is $\delta+11+h\le\delta+m/2=\ell-m/2$,
-since $11\le m/4$. Hence every rank used is at least $m/2$.
-Set $w_0=1$, put $w_j=0$ outside $\{0\}\cup J_*$, and take
+**Derivation of the first estimate from Sherstov and Storozhenko.**
+Use [30, Lemma 3.9 and equations (3.19)–(3.20)](note/references.bib), with numbering
+from the full version. Put $h=\lfloor m/4\rfloor$ and substitute
 
 $$
-w_j=-\prod_{a\in J_*\setminus\{j\}}\frac{1-Q^a}{Q^j-Q^a}
- \qquad(j\in J_*).
+(q,n_{\mathrm{SS}},k_{\mathrm{SS}},\ell_{\mathrm{SS}},m_{\mathrm{SS}})
+    =(Q,\ell,m,m-11-h,11).
 $$
 
-Interpolation at $1$ yields $\sum_j w_j P(Q^j)=0$ for $\deg P\le h$.
-The weight at $\delta$ is negative with magnitude at most
-$\prod_{s\ge12}(1-2^{-s})^{-1}<2$. For $j=\delta+12+i$ each
-factor is at most $(1-Q^{-|a-j|})^{-1}$ in magnitude, with a further
-factor $Q^{a-j}$ when $a<j$. The product of denominator corrections
-on either side of $j$ is at most four, since
+Here $\ell_{\mathrm{SS}}\ge m/2$ and $\ell_{\mathrm{SS}}+11=m-h\le m<\ell$.
+With their rank weights $\varphi$ take $w_j=\varphi(\ell-j)$.
+The support lies in $\{0,\delta\}\cup \{\delta+12,\ldots,\delta+11+h\}$. Their moments in $Q^{-r}$
+at rank $r=\ell-j$ are precisely the moments in $Q^j$ up to
+nonzero rescaling. Once $w_0=1$ is fixed, the $h+1$ moment equations
+uniquely determine the other $h+1$ weights by Vandermonde
+invertibility. These are the same weights as in Appendix C.
+The tail is at most $32Q^{-12}\le1/128$ and the constant moment
+gives $|w_\delta+1|\le1/128$.
+
+Put $H(Z)=w_j/p_j$ at nullity $j$. Under normalized Fourier transform,
+its coefficient at a frequency of rank $s$ is
+$\sum_r\varphi(r)\Gamma_\ell(s,r)$ in the notation of [30](note/references.bib),
+since each rank law has total mass one. Negating a frequency to
+conjugate the character leaves its rank unchanged. The cited bounds
+give zero for $s\le h$ and otherwise at most
 
 $$
-\prod_{s\ge1}(1-Q^{-s})\ge
- \tfrac12\cdot\tfrac34\left(1-\sum_{s\ge3}2^{-s}\right)>1/4 .
+128\|\varphi\|_1 Q^{-(m-11-h)(h+1)/2}
+ \le 512Q^{-m^2/16}\le Q^{-m^2/32}
 $$
 
-The index $a=\delta$ alone saves $2^{-12-i}$. Summing bounds the
-tail by $16\sum_{i\ge0}2^{-12-i}=1/128$.
-
-#### Low frequencies
-
-Fix a nontrivial additive character $\psi$ of the field. For instance,
-compose any nonzero linear functional to its prime subfield with a
-nontrivial character there. Put $H(Z)=w_j/p_j$ on nullity $j$.
-Use the entrywise dot product and normalized coefficients
-$\widehat H(D)=\mathbb{E}_Z H(Z)\overline{\psi(D\cdot Z)}$.
-The characters indexed by $D$ are distinct by nondegeneracy, and
-invariance under invertible changes of bases makes the coefficients
-constant on each rank.
-
-For an $s$-space $W\le\mathbb F_Q^\ell$, $0\le s\le h$, the conditional
-probability that $ZW=0$ at nullity $j$ is
-
-$$
-\prod_{i=0}^{s-1}\frac{Q^j-Q^i}{Q^\ell-Q^i}.
-$$
-
-Indeed the kernel is a uniform $j$-space, and the ratio counts ordered
-independent vectors. This polynomial in $Q^j$ has degree $s$, so
-$\mathbb{E} H(Z)[ZW=0]=0$. The Fourier coefficients of the indicator equal
-$Q^{-\ell s}$ on matrices whose rows lie in $W$, and zero elsewhere.
-This follows by summing a character on the subspace with rows in
-$W^\perp$. As $W$ is a field-linear space the character annihilator
-is the ordinary orthogonal complement. Induct on $s$ starting at
-zero. Frequencies of smaller rank already vanish, and the remaining
-rank-$s$ terms in this support are nonempty and equal. Thus
-$\widehat H(D)=0$ for $\operatorname{rank} D\le h$.
-
-#### High frequencies
-
-Fix $D$ of rank $t>h$ and a supported matrix rank $z=\ell-j$.
-Then $t>m/4$ and $z\ge m/2$. Generate a uniform rank-$z$ matrix
-as $UV$ using independent uniform full-rank factors of sizes
-$\ell\times z$ and $z\times\ell$. For a given product, the columns
-of $U$ form an ordered basis of its image. Each basis determines $V$
-uniquely. Thus every product has $|\mathrm{GL}_z(\mathbb F_Q)|$ factorizations.
-
-Set $u=\operatorname{rank}(U^\top D)$ and $v=\lfloor m/8\rfloor$. Before conditioning
-$U$ on full rank, its columns are independent and uniform. The map
-$x\mapsto x^\top D$ has equal fibers over the row space of $D$. Thus
-the $z$ rows of $U^\top D$ are independent uniform points of a
-$t$-space. At most $4Q^{v(t-v)}$ subspaces have dimension $v$, by
-counting ordered bases. For each, the chance all these rows lie in
-it is $Q^{-z(t-v)}$. Conditioning on full rank costs at most four,
-because the probability is $\prod_{i=0}^{z-1}(1-Q^{i-\ell})>1/4$.
-A union bound gives
-
-$$
-\Pr[u\le v]\le16Q^{-(z-v)(t-v)}\le16Q^{-3m^2/64}.
-$$
-
-For fixed $U$, the character becomes the character at $U^\top D$ on
-$V$. The density of the full-row-rank law of $V$ relative to uniform
-has squared norm at most four. Its Fourier coefficients are equal at
-each rank. There are at least $Q^{u(z+\ell-u)}/16$ frequencies of
-rank $u$. The two full-rank factors of inner dimension $u$ have at
-least $Q^{zu}/4$ and $Q^{u\ell}/4$ choices, and each product has at
-most $Q^{u^2}$ factorizations. Parseval bounds the magnitude of the
-conditional character average by $8Q^{-u\ell/2}$. For $u>v$ this is at
-most $8Q^{-m^2/16}$. As $\sum_j|w_j|<4$ we obtain
-
-$$
-|\widehat H(D)|\le96Q^{-3m^2/64}\le Q^{-m^2/32}.
-$$
-
-#### Small positive rank over large fields
-
-For the second assertion the zero frequency cancels. For $D\ne0$
-and any $z\ge1$ the chance that $U^\top D=0$ is at most $4/Q$,
-using the first column before conditioning and the same factor four.
-Otherwise the character on an unrestricted $V$ has mean zero.
-Conditioning $V$ to have full row rank changes its mean by at most
-twice the failure probability, at most $2\sum_{i\ge1}Q^{-i}\le4/Q$.
-The absolute average at either rank is at most $8/Q$, giving $16/Q$
-for the difference.
-
-#### From coefficients to functions
-
-Under independent uniform inputs, Fourier inversion gives
-
-$$
-\sum_j w_j\mathbb{E}_{\mu_j} f(X)g(Y)=\mathbb{E} H(X+Y)f(X)g(Y)
-   =\sum_D\widehat H(D)\widehat f(-D)\widehat g(-D).
-$$
-
-Cauchy–Schwarz and Parseval give both assertions.
+in absolute value. Fourier inversion on $H(X+Y)$ and Cauchy–Schwarz
+give the assertion. Appendix C provides a self-contained
+derivation and proves the second bound, including $1\le m<96$.
 
 ### 3.2. Information on full-rank inputs alone
 
@@ -703,7 +690,7 @@ prevents completion.
 
 ## 4. From sums of matrices to a stream
 
-From here on the field is $\mathbb{F}_2$. We first prove the bound when each
+Through Section 8 the field is $\mathbb{F}_2$. We first prove the bound when each
 matrix has many rows relative to
 $2^q$. The sparse case of Section 8 will use the same table
 and the same sampling rule.
@@ -1108,7 +1095,7 @@ Write a polynomial vanishing on $U$ as $P_0(z)+uP_1(z)$, with degrees at most $d
 
 #### Why the central layer needs a different encoding
 
-At $n=2d+1$, $K(n,d)=N/2$. A table with both ranks full must be balanced. In Lemma 9 the weight can depend on the inputs even when $h=0$. The next construction keeps the weight fixed by exchanging one row in each of two pairs. Basis exchange is familiar in constructions of functions of optimal immunity [14](note/references.bib). Here the two choices must be separately readable by the two parties, and every simultaneous collision must cost one rank.
+At $n=2d+1$, $K(n,d)=N/2$. A table with both ranks full must be balanced. In Lemma 9 the weight can depend on the inputs even when $h=0$. The next construction keeps the weight fixed by exchanging one row in each of two pairs. Basis exchange is familiar in constructions of functions of optimal immunity [22](note/references.bib). Here the two choices must be separately readable by the two parties, and every simultaneous collision must cost one rank.
 
 ### 5.1. The balanced construction
 
@@ -1149,7 +1136,7 @@ When $h=1$ the first kernel is generated by a degree-$d$ monomial. Any one-dimen
 ### 5.2. The exact capacity of triangular exchanges
 
 The majority-function exchange matrix has been studied by
-Li, Kan and Futatsugi [15](note/references.bib). We recall the inversion formula
+Li, Kan and Futatsugi [23](note/references.bib). We recall the inversion formula
 and optimize the number of triangular groups.
 Suppose $n=2d+1$. Let $\mathcal B$ be the radius-$d$ Hamming ball. Its evaluation
 matrix is unit triangular, so values on $\mathcal B$ are coordinates. Write $H_{f,e}$
@@ -1166,13 +1153,31 @@ $\binom{|f|-|e|}{i}$ from $i=0$ to $c$ in the inclusion case. Pascal's identity
 gives the first expression. Expanding $(1+t)^{c+s}$ as a product indexed by
 the set bits of $c+s$ gives the carry-free criterion.
 
+#### The middle layers
+
+At $|e|=d$, $|f|=d+1$, replacing $f$ by its complement identifies
+the matrix with the adjacency matrix of the Kneser graph on $d$-sets
+in $[2d+1]$. Its edges join disjoint sets. In a unit lower triangular
+submatrix each successive row has a neighbor missed by earlier rows,
+namely the corresponding column. Conversely, choosing such a fresh
+neighbor for each row gives a unit lower triangular submatrix.
+A sequence with this property can be extended until every vertex
+is covered, since the graph has no isolated vertices. Thus the
+largest size equals the Grundy total domination number, known to
+be $\binom{2d}d$ for $d\ge2$ by Brešar, Kos and
+Torres [6, Proposition 4.2](note/references.bib). The case $d=1$ is immediate.
+An identity submatrix of this size uses all $d$-sets $e$ of $[2d]$
+paired with $e\cup\{2d+1\}$. An identity matrix alone lacks the
+additional entries required in our two-bit construction.
+
 ### Theorem 11
 
 The largest square unit triangular submatrix of $H$, with arbitrary row
 and column order, has size $\binom{2d}d$. Consequently the maximum number
 of disjoint two-low, two-high groups with block triangular exchange matrix
 and nonsingular binary $2\times2$ diagonal blocks is
-$m_* = \tfrac12\binom{2d}d$. This number is attained with diagonal blocks
+$m_* = \tfrac12\binom{2d}d$. The optimum is attained with ones along the entire first subdiagonal
+of the scalar matrix and, in particular, with diagonal blocks
 $\left(\begin{matrix}1&0\\1&1\end{matrix}\right)$.
 
 **Proof.** Take disjoint auxiliary sets $D_i$ of sizes $2^i$ outside the original
@@ -1184,8 +1189,11 @@ $|B_f|=2d+1-|f|+s=d$. For $d=2$ use a singleton $D_0$ and
 a disjoint pair $D_1$. If $c=s=1$ both enlarged sets contain
 $D_0$. If $c=2$ and $s=1$ the dummy parts are disjoint.
 In general (15) says $H_{f,e}=1$ exactly when
-$A_e\cap B_f=\varnothing$. A triangular submatrix is a skew set-pair
-system [18, Corollary 4.4](note/references.bib). To see the bound, assign distinct real
+$A_e\cap B_f=\varnothing$. Thus the full matrix embeds in a larger
+Kneser adjacency matrix, with the same set size $d$ on both sides.
+The bound of [6, Proposition 4.2](note/references.bib) still applies for $d\ge2$.
+Directly, a triangular submatrix is a skew set-pair
+system [29, Corollary 4.4](note/references.bib). To see the bound, assign distinct real
 Vandermonde vectors in dimension $2d$ to all elements. Wedge the $d$ vectors
 of each set. Pairing the two lists by exterior product gives a triangular
 matrix with nonzero diagonal in top degree. Its rank is at most
@@ -1251,7 +1259,7 @@ nullity equal to the intersection size.
 
 ## 6. A communication estimate
 
-We now prove Theorem 8. We need a distribution fixed independently of the read order. A worst-case disjointness lower bound [17](note/references.bib) applied after fixing the order would allow the input to depend on it. The next estimate is a version of the information and cut-and-paste argument of Bar-Yossef et al. [2, Lemma 6.3](note/references.bib). We give details to track the average over coordinates.
+We now prove Theorem 8. We need a distribution fixed independently of the read order. A worst-case disjointness lower bound [26](note/references.bib) applied after fixing the order would allow the input to depend on it. The next estimate is a version of the information and cut-and-paste argument of Bar-Yossef et al. [2, Lemma 6.3](note/references.bib). We give details to track the average over coordinates.
 
 Reuse the symbols $\mu_i$ here and in Section 8 for bit distributions. Under $\mu_0$ all pairs $(a_i,b_i)$ are independent. All $D_i,Z_i$ are mutually independent fair bits. Selector $D_i$ chooses which party gets $Z_i$, with the other bit zero. Under $\mu_i$, pair $i$ is replaced by $(1,1)$, and all other pairs retain their independent laws. Write $\Delta_i$ for the absolute difference of acceptance probabilities under $\mu_i$ and $\mu_0$.
 
@@ -1596,41 +1604,326 @@ $x<64H_\varepsilon=O(J+1)$. This proves the stated uniform version of
 fixed error the one-pass lower bound tends to infinity, so the additive
 one does not affect the matching order of space.
 
-## 9. Related work and open questions
+## 9. Information sets in two families of codes
+
+A set of coordinates of a linear code is an *information set* if
+its size is the dimension of the code and the corresponding rows of
+the transposed generator matrix are independent. We consider the same
+stream model on a known set of coordinates. A label specifies membership
+in a set $U$. Our examples will always have $|U|$ equal to the dimension
+and $U^c$ spanning, so the lower bounds also apply to testing $U$ alone.
+
+The preceding transfer has two distinct requirements. An algebraic
+construction prescribes the answer regardless of the padding. A random
+placement makes the ownership fractions concentrate within each set of
+paddings for a fixed row. For Grassmann codes two subspaces can intersect
+in different dimensions, so the placement need not be doubly transitive.
+
+### 9.1. A sufficient condition for transferring rank
+
+Fix a prime power $Q$ and a finite set $\mathcal P$ of $N'\ge 8$
+addresses. Let a random permutation $\phi$ of $\mathcal P$ preserve the
+problem and promise. Suppose one can encode $M$ matrices of order $k$
+over $\mathbb F_Q$. For each layer $T$, slot $i$ and row value
+$w\in\mathbb F_Q^k$ there is an address $x(T,i,w,v)$ depending on an
+extra parameter $v$ uniform on a finite nonempty set. The encoded set
+consists of fixed public addresses and one such address per row. It may
+be permuted by $\phi$. For a fixed subset $A\subseteq\mathcal P$ of
+density $\pi$, write
+
+$$
+P_\phi(T,i,w;A)=\Pr_v[\phi(x(T,i,w,v))\in A].
+$$
+
+### Lemma 14 (Transfer by concentration on each fiber)
+
+Suppose that for every $T,i,w,A$ one has
+
+$$
+\mathbb{E}_\phi P_\phi=\pi,\qquad
+ \mathrm{Var}_\phi P_\phi\le4\pi Q^{-2k}.
+$$
+
+Use $J,\gamma,H_\varepsilon$ as in Section 2 and
+$\tau=2^{-q}$. Assume $k\tau\ge H_\varepsilon$ and
+$1\le\delta\le\lfloor k\tau/64\rfloor$. Suppose that for every choice
+of the extra parameters the encoding gives opposite promised answers
+when all matrices are invertible and when exactly one has nullity
+$\delta$ and the others are invertible. For a word of multiplicity
+$q$ repeated $r$ times, worst-case error at most $\varepsilon$ requires
+
+$$
+4^q q^2 r(S+1)=\Omega(\gamma^2 M k^2\log Q).
+$$
+
+The constant is absolute.
+
+**Proof.** Use $16q^2$ chunks and the coloring of Section 4.2. Its proof
+uses only the size of the address set, so both exclusive classes
+can be given densities $\pi_c\ge\tau/8$ before placing the encoding.
+A layer is regular if every slot and every payload has proportion
+at least $\pi_c/2$ in each class $c$. The variance bound, Chebyshev
+and a union bound over $kQ^k$ choices give failure probability at most
+
+$$
+16 k Q^{-k}(1/\pi_A+1/\pi_B)\le256 k Q^{-k}/\tau .
+$$
+
+Use the same flag probabilities as in Section 4.4 and the
+mixture in (7), now using the uniform mass of $v$ in
+the slot and its own proportions. This still recovers the uniform law
+exactly. Private points are processed only by their owner.
+
+Set $\ell=\lfloor k\tau/32\rfloor$. In (10) replace the
+last block $G_B B$ by $-G_B B$ and draw all matrices over $\mathbb F_Q$.
+The right kernel is $(0,-Ay,y)$ with $(A+B)y=0$.
+The left relations for $u(A+B)=0$ are
+
+$$
+(-uG_A^{-1}C+uG_B^{-1}E_0,\ uG_A^{-1},\ -uG_B^{-1}).
+$$
+
+The two uniform injections and the uniform linear map in
+Lemma 7 have the same justification over this field. The
+probability that a uniform $\delta$-space projects noninjectively on
+a specified block is at most the expected number of nonzero vectors
+in the kernel of that projection, at most
+$(Q^\delta-1)(Q^{k-\ell}-1)/(Q^k-1)\le Q^{\delta-\ell}$.
+As in Lemma 7a, the full layers have exactly the
+reference law, even if some lack enough flags. The additional error
+at the one specified defective layer is at most
+
+$$
+256k Q^{-k}/\tau+2\exp(-k\tau/128)+2Q^{\delta-\ell}.
+$$
+
+Each term is at most $\gamma/16$ since $1/\tau\le k$,
+$k^2\le 2^{k/2}$ in this range, $\delta\le\ell/2$ and
+$\ell\ge256(J+1)$. Apply Theorem 5 to $M$ pairs of order
+$\ell$ with ranks $\ell$ and $\ell-\delta$, at advantage at least
+$\gamma/2$. The simulation costs at most $16q^2 r(S+1)$ bits.
+
+### 9.2. Affine polynomial evaluations and exterior powers
+
+For generalized Reed–Muller codes take all evaluations on
+$\mathbb F_Q^n$ of polynomials of total degree at most $d$ with
+individual degrees below $Q$ [21](note/references.bib). Let $K_Q$ be the number
+of such monomials. For Grassmann codes [16](note/references.bib) the coordinates
+are the $d$-dimensional subspaces of $\mathbb F_Q^n$. The row at a
+subspace is the exterior product of an ordered basis, in the standard
+basis of $\bigwedge^d\mathbb F_Q^n$. Changing this basis of the
+subspace only rescales its row. The dimension is
+$B_d=\binom{n}{d}$ since coordinate subspaces give all standard rows.
+
+### Theorem 15 (Testing an information set)
+
+Let $d\ge1$, $k=\lfloor n/(16d)\rfloor$ and $k\ge 2H_\varepsilon$.
+Consider either family, requiring also $k\ge d$ for Grassmann codes.
+Write $D=K_Q$ or $D=B_d$ for its dimension. For every prescribed
+$1\le\delta\le\lfloor n/(2048d)\rfloor$, even with $|U|=D$ and $U^c$
+spanning, distinguishing rank $D$ from $D-\delta$ on $U$ in $p$
+passes over a repeated input-independent permutation requires
+
+$$
+p(S+1)=\Omega\big(\gamma^2(n/d)D\log Q\big).
+$$
+
+For fixed $d$ and fixed error, the one-pass space is
+$\Theta_{d,\varepsilon}(n^{d+1}\log Q)$ bits, uniformly in the field size
+as $n$ tends to infinity. The upper bound is deterministic and takes
+polynomially many field operations in $n,D$ per label.
+
+**Proof.** Split the $n$ coordinates into four groups of dimensions
+
+$$
+a=n-5k-1,\quad k,\quad k+1,\quad b=3k
+$$
+
+called the first, data, marker and padding groups, respectively.
+Since $n\ge16dk$ and $k\ge1$, we have $a\ge 2d+1$.
+Write $s_0,\ldots,s_k$ for the marker basis and $u_1,\ldots,u_k$ for
+the data basis. Let the row in slot $i$ have payload $w$. The marker
+$s_0+s_i$ distinguishes the slot even if some payloads are equal
+or zero. In both constructions a full layer contributes a basis of
+a $k$-dimensional space after the fixed rows have been factored out.
+
+#### Affine evaluations
+
+Order the field as $\xi_0=0,\xi_1=1,\ldots,\xi_{Q-1}$.
+For a multi-index $\alpha$ with entries below $Q$, write
+$|\alpha|=\sum_j\alpha_j$ and $\xi_\alpha=(\xi_{\alpha_j})_j$.
+Use the Newton polynomials
+
+$$
+L_\alpha(y)=\prod_j\prod_{h<\alpha_j}(y_j-\xi_h).
+$$
+
+They preserve the degree filtration by triangular change of basis from
+monomials. At $\xi_\beta$ the value is zero unless $\alpha\le\beta$
+coordinatewise, and it is nonzero at $\xi_\alpha$. In particular the
+nodes of total index at most $t$ determine all reduced polynomials of
+degree at most $t$ in their variables.
+
+For each first-group index $\beta$ with $|\beta|\le d$ fix
+$y=\xi_\beta$. In the remaining coordinates take all nodes of total
+index at most $d-|\beta|$, with one modification when $|\beta|=d-1$.
+In each such layer $T=\beta$, replace the $k$ data unit points by
+
+$$
+(w,s_0+s_i,v),\qquad i=1,\ldots,k,
+ \qquad v\in\mathbb F_Q^b .
+$$
+
+Here each $v$ is a free padding choice for its slot. All resulting
+points are distinct, giving exactly $K_Q$ points. To compute nullity
+expand the polynomial as $\sum_\alpha L_\alpha(y)P_\alpha$, where
+the remaining degree is at most $d-|\alpha|$. In increasing index
+sum, the complete layers below $d-1$ force all their coefficients
+$P_\alpha$ to vanish. At an active layer only its own affine
+coefficient survives, multiplied by a nonzero scalar. Its constant,
+marker and padding terms vanish by the fixed points. The other
+equations are precisely the rows of the layer matrix on its $k$
+data coefficients. At index sum $d$ the remaining coordinates are
+zero, so all data terms vanish and the last constants are forced to
+zero. These conditions are sufficient as well. The nullity is the
+sum of the layer nullities.
+
+Reverse the list of field elements in each first-group coordinate
+and take the unmodified nodes of total index at most $d$ in this
+new ordering. Their old first-group index sum is at least
+$a(Q-1)-d>d$, so they witness full rank of the complement.
+A uniform affine permutation preserves ranks, since substitution
+and reduction by $x_j^Q=x_j$ do not increase degree and the inverse
+has the same property. Double transitivity gives variance at most
+$\pi Q^{-b}$ for a fiber of $Q^b$ distinct points.
+
+#### Grassmann evaluations
+
+Use one layer per $(d-1)$-subset $T$ of the first group.
+Include all coordinate $d$-spaces except the $Mk$ spaces spanned by
+a $T$ and one data basis vector $u_j$. For an ordered $T$ with
+basis $e_{t_1},\ldots,e_{t_{d-1}}$, include in slot $i$ the span of
+
+$$
+e_{t_1}+v_1,\ \ldots,\ e_{t_{d-1}}+v_{d-1},\
+ s_0+s_i+w+v_d ,
+$$
+
+where $v_1,\ldots,v_d$ are arbitrary padding vectors. Projection
+away from the padding group recovers $T$, $i$ and $w$, since the
+last vector is normalized at $s_0$. The two marker entries ensure
+the space is not a coordinate space. Thus $|U|=B_d$.
+Modulo the included coordinate wedges, only the terms
+$e_{t_1}\wedge\cdots\wedge e_{t_{d-1}}\wedge u_j$ survive, with
+coefficients $w_j$ in coordinate order. Each layer contributes
+exactly its matrix nullity, independently of the padding.
+
+Every nonzero linear functional on the exterior power is nonzero on
+a coordinate wedge. Keep its first $d-1$ factors and add arbitrary
+combinations of the $n-d$ outside basis vectors to the last factor.
+These $Q^{n-d}$ subspaces are distinct, and the functional is a
+nonzero affine function of the coefficients. At least
+$(1-1/Q)Q^{n-d}>B_d$ of the subspaces have nonzero value. Indeed
+$\binom{n}{d}\le(en/d)^d\le 2^{n/2}$ for $n/d\ge16$, and $n-d-1>n/2$
+here. The complement of $U$ therefore spans.
+
+#### Concentration without double transitivity
+
+A uniform element of $\mathrm{GL}_n(\mathbb F_Q)$ preserves ranks by the
+induced invertible exterior power. It acts transitively on $d$-spaces
+and on ordered pairs with zero intersection by extension of bases.
+Two independent uniform paddings in one fiber describe two graphs of
+linear maps from a common $d$-space into the padding group. They
+intersect nontrivially only if the difference map kills some nonzero
+vector. This has probability at most $(Q^d-1)Q^{-b}\le Q^{-2k}$.
+
+Two independent uniform $d$-spaces in the entire ground set intersect
+nontrivially with probability $\eta\le (Q^d-1)^2/(Q^n-1)\le 2Q^{-2k}$, by counting common nonzero vectors. Given zero intersection,
+the placed pair has the law of the uniform pair with the same condition.
+Given a nontrivial intersection the first placed space is still uniform.
+For any fixed class of density $\pi$ this gives
+
+$$
+\mathbb{E}_\phi P_\phi^2\le\frac{\pi^2}{1-\eta}+\pi Q^{-2k}.
+$$
+
+Since $\eta/(1-\eta)\le 3Q^{-2k}$ here, Lemma 14 applies.
+Varying just the last vector would leave a common $(d-1)$-space and
+would not justify this estimate for $d>1$.
+
+#### Counting layers
+
+Let $A_j(n)$ count indices of sum $j$ with entries below $Q$ in
+the affine case, or $j$-subsets in the Grassmann case. In both cases
+
+$$
+\frac{n-j+1}{j} A_{j-1}(n)\le A_j(n)
+ \le\frac{n+j-1}{j} A_{j-1}(n)\quad(1\le j\le d).
+$$
+
+For the lower bound increment a zero coordinate and count at most
+$j$ possible predecessors. For the upper bound weight an increment
+of coordinate $i$ by its new value. Each result receives weight
+$j$, and each predecessor sends at most $n+j-1$. Thus $D\le 2A_d(n)$.
+A uniform index of sum $d-1$ has at most $d-1$ nonzero coordinates,
+so by symmetry
+
+$$
+M=A_{d-1}(a)\ge
+ \left(1-\frac{(5k+1)(d-1)}{n}\right)A_{d-1}(n)
+ \ge \frac12 A_{d-1}(n).
+$$
+
+Since $k\ge n/(32d)$, we have $Mk^2=\Omega((n/d)D)$.
+Use Lemma 14 at $q=1$, $r=p$. Its defect limit is
+$\lfloor k/128\rfloor=\lfloor n/(2048d)\rfloor$.
+For fixed $d$ both dimensions are $\Theta_d(n^d)$ uniformly in $Q$.
+An address can be stored as $n$ field elements or a basis of $d$
+vectors of length $n$. Store independent addresses and pivot columns
+as in Section 2.1 in $O(d n D\log Q)$ bits. Over any field
+use $\det(I-tH)$ in (5), replacing $1+ta+t^2\sum$
+by $1-ta-t^2\sum$. The same Schur complement proof applies, and
+the last coefficient gives the determinant up to sign. This takes
+$O(D)$ temporary field elements and $O(D^5)$ operations and entry
+queries per label. A queried entry is a monomial or a $d$-rowed
+minor, computable in polynomial time with $O(n+d^2)$ additional
+field elements. This fits the stated space bound.
+
+## 10. Related work and open questions
 
 #### Evaluation codes
 
-Carlet [5, Chapter 9](note/references.bib) develops the algebraic immunity framework. Abbe, Shpilka and Ye [1](note/references.bib) survey Reed–Muller codes. Li et al. [14](note/references.bib) study constructions attaining optimal immunity. Our balanced construction uses a prescribed set of exchanges from the Hamming ball, with each of two parties controlling a disjoint pair of rows. Lemma 10 keeps the exact defect $|a\cap b|$ throughout that family, while Theorem 11 optimizes the number of triangular groups for the promise. Kashyap and Thangaraj [11](note/references.bib) analyze tree and trellis realizations of codes. Here each input labels coordinates of an already known code, and the algorithm decides whether each label class is a determining set.
+Carlet [7, Chapter 9](note/references.bib) develops the algebraic immunity framework. Abbe, Shpilka and Ye [1](note/references.bib) survey Reed–Muller codes. Li et al. [22](note/references.bib) study constructions attaining optimal immunity. Our balanced construction uses a prescribed set of exchanges from the Hamming ball, with each of two parties controlling a disjoint pair of rows. Lemma 10 keeps the exact defect $|a\cap b|$ throughout that family, while Theorem 11 optimizes the number of triangular groups for the promise. Kashyap and Thangaraj [18](note/references.bib) analyze tree and trellis realizations of codes. Here each input labels coordinates of an already known code, and the algorithm decides whether each label class is a determining set.
 
 #### Communication and order
 
-Razborov [17](note/references.bib) established a distributional disjointness lower bound. The information argument in Section 6 follows the method of Bar-Yossef et al. [2](note/references.bib). Chakrabarti, Cormode and McGregor [7](note/references.bib) study robust communication bounds for randomly allocated inputs, including applications to random-order streams. Our order argument uses the doubly transitive affine action to place a fixed collection of disjoint address groups against an arbitrary schedule distribution. For a fixed placement we average the sum of squared acceptance gaps over chunk colorings. Grouping indices by their first conflict-free scale then improves the dependence on the advantage.
+Razborov [26](note/references.bib) established a distributional disjointness lower bound. The information argument in Section 6 follows the method of Bar-Yossef et al. [2](note/references.bib). Chakrabarti, Cormode and McGregor [9](note/references.bib) study robust communication bounds for randomly allocated inputs, including applications to random-order streams. Our order argument uses the doubly transitive affine action to place a fixed collection of disjoint address groups against an arbitrary schedule distribution. For a fixed placement we average the sum of squared acceptance gaps over chunk colorings. Grouping indices by their first conflict-free scale then improves the dependence on the advantage.
 
 #### Rank and one-sided information
 
-Clarkson and Woodruff [8, Theorem 5.4 in the full version](note/references.bib) use
-indexing in their streaming rank bound. Sun and Wang [21](note/references.bib) study
-distributed singularity. Li et al. [16, Corollary 22 of the preprint](note/references.bib)
+Clarkson and Woodruff [10, Theorem 5.4 in the full version](note/references.bib) use
+indexing in their streaming rank bound. Sun and Wang [32](note/references.bib) study
+distributed singularity. Li et al. [24, Corollary 22 of the preprint](note/references.bib)
 give a bound for distinguishing ranks $n$ and $n-1$ of a single sum
-shared among many players. Sherstov and Storozhenko [19, Theorems 1.1
+shared among many players. Sherstov and Storozhenko [30, Theorems 1.1
 and 1.2](note/references.bib) give matching bounds for one sum and arbitrary rank gaps
 over finite fields, including a quantum lower bound. Theorem 5
 concerns classical protocols. Its parameter $M$ counts separate pairs of matrices
 with one joint decision. Our proof uses neither single-sum communication
-bound as a black box. It adapts the rank witness from [19](note/references.bib) to
+bound as a black box. It adapts the rank witness from [30](note/references.bib) to
 control the information charged on high blocks.
 
-Braverman and Weinstein [4](note/references.bib) lower-bound information by the logarithm
+Braverman and Weinstein [5](note/references.bib) lower-bound information by the logarithm
 of inverse discrepancy under the same distribution. On $\mu_0$ alone
 the output is constant, so the full rectangle has discrepancy one.
-Kerenidis et al. [12](note/references.bib) relate information cost to a relaxed
+Kerenidis et al. [19](note/references.bib) relate information cost to a relaxed
 partition bound via protocols that can abort. An information lower
 bound on a mixture need not specify how much is paid on full inputs.
-Chakrabarti et al. [6](note/references.bib) analyze information and corruption under
+Chakrabarti et al. [8](note/references.bib) analyze information and corruption under
 rectangular distributions. Conditioning a sum to be invertible makes
 its two summands correlated.
 
-The one-sided direct sum in [10, Lemma 15](note/references.bib) motivates our
+The one-sided direct sum in [17, Lemma 15](note/references.bib) motivates our
 embedding. Their Lemma 16 gives a general conversion from one-sided
 cost to cost under a mixed distribution, with an additive term
 logarithmic in communication. Here the additive term in the clipping
@@ -1640,6 +1933,50 @@ estimate against products of functions and a bound on the dependence
 of the two inputs under the law where information is measured.
 This also explains why the log of the full protocol cost does not
 enter our estimate when the list of matrices is very long.
+
+#### Learning from samples
+
+A similar memory scale occurs in a different observation model.
+Garg, Raz and Tal [14, Corollary 7 of v1](note/references.bib) give a lower bound of
+$\Omega(Kn/d)$ bits or $2^{\Omega(n/d)}$ samples for learning a
+degree-at-most-$d$ polynomial from independent examples. Here the
+stream already contains $2^n$ observations, and only a single rank
+decision is required. At $d=1$, the distinction between samples from
+the ambient space and from a hidden half-dimensional subspace in
+Garg, Kothari and Raz [15](note/references.bib) also has a quadratic memory or
+exponential sample tradeoff. Samples of present points do not supply
+the intervening absence bits in a permutation chosen by the algorithm.
+Constant-pass learning bounds such as [25](note/references.bib) likewise concern
+a stream of examples. These comparisons do not yield the product
+bound (1).
+
+#### Related uses of the same matrices
+
+Dalai [11](note/references.bib) studies the block structure of incidence matrices
+in computing algebraic immunity. Bhandari et al. [4](note/references.bib) determine
+vanishing-space dimensions in a random-set regime. Our guarantees are
+per labeling, with randomness allowed in the order. In codeword
+testing [27](note/references.bib), the stream supplies symbols of a putative codeword.
+Our labels indicate which coordinates are visible, and the question
+concerns recovery of every possible codeword. Decision diagrams for
+matroids [13](note/references.bib) are also related. A bound on a deterministic
+representation with a specified order need not bound distributions
+of algorithms choosing their own orders.
+
+#### Composition and rank
+
+Suruga [34](note/references.bib) studies amortized communication for solving many
+instances. Here there is one answer under a promise on the number
+of exceptional blocks. In the symmetric composition theorem of
+Sawettamalya [28, Theorem 1.3](note/references.bib) the multiplicative quantity at a
+transition from weight zero to one is $\min\{1,M\}=1$. That formula
+alone does not supply the factor $M$ in Theorem 5, even
+setting aside the promise. Wang [35](note/references.bib) studies a single
+singularity decision for integer inputs over the rationals.
+The streaming result of [30, Theorem 1.3](note/references.bib) takes entries of an
+unknown matrix in row-major order. Our evaluation rows are public.
+The unknown entries of the communication instance determine where
+its rows occur in the stream.
 
 #### What the current constructions leave open
 
@@ -1680,12 +2017,13 @@ includes the Fourier and information estimates in
 Lemmas 3, 4 and 12, Theorem 5,
 the probabilistic comparisons in Section 4 and
 Section 8, the extremal argument in Theorem 11,
-the assembly of the active layers and the algorithms.
+the assembly of the active layers, the general-field constructions
+and concentration argument in Section 9, and the algorithms.
 Lean 4 verifies the two-color kernels and dimensions in
 Lemmas 9 and 10, balance in Lemma 10, the
 threshold equivalence and the exact immunity in those constructions.
 It checks the local affine equations for Lemmas 6
-and 14, equality of kernel dimensions in (10),
+and 16, equality of kernel dimensions in (10),
 the two-row equations, triangular uniqueness and two finite averaging
 steps. The companion
 [repository](https://github.com/khanukov/Streaming-Space-Lower-Bounds)
@@ -1711,7 +2049,7 @@ This is the default table. A query $(T,j,u)$, with $u\in\mathbb{F}_2^k$, removes
 the probe $(1,0,e_j)$ in layer $T$ and includes $(1,u,0)$ there. When
 $u=0$ the latter is already an anchor. At most two labels change.
 
-### Lemma 14
+### Lemma 16
 
 For the queried table the two nullities are
 
@@ -1737,7 +2075,7 @@ A surviving generator has degree exactly $d$ by its $y_T w_j$ term.
 The one set contains the complemented radius-$d$ ball because
 $|y|\ge a-d\ge d+1$ there.
 
-### Corollary 15 (A separating order)
+### Corollary 17 (A separating order)
 
 If all $s=0$ addresses precede all $s=1$ addresses, one pass requires
 $S\ge(1-H_2(\varepsilon))Mk^2$ bits. Here $H_2$ denotes binary entropy.
@@ -1747,7 +2085,7 @@ depends only on the $Mk^2$ bits of data. Given the midpoint state and the
 random tape, one can predict any one of them by choosing the appropriate
 suffix. Each conditional bit entropy is at most $H_2(\varepsilon)$, since the
 error bit and the prediction determine the true bit. Subadditivity and
-the state bound give the claim, the usual indexing argument [13](note/references.bib).
+the state bound give the claim, the usual indexing argument [20](note/references.bib).
 
 ### A.1. A general input-independent order
 
@@ -1755,7 +2093,7 @@ A separating cut is unavailable for a general order. The following
 estimate quantifies the cost of predicting a parity without knowing
 the query at the cut.
 
-### Lemma 16 (Predicting a parity)
+### Lemma 18 (Predicting a parity)
 
 Let $X$ have any distribution on $\mathbb{F}_2^e$ and let $v$ be independent and
 uniform on $\mathbb{F}_2^e$. If a prediction given $v$ has signed advantage
@@ -1774,7 +2112,7 @@ $\sum_x p_x^2\le\max_x p_x$. Recording whether $X$ equals its most likely
 value costs at most one bit of entropy. Otherwise at most $e$ more bits
 are needed. This includes the case $e=0$.
 
-### Theorem 17 (Finite one-pass bound)
+### Theorem 19 (Finite one-pass bound)
 
 Let $\gamma=1-2\varepsilon>0$. In the parameters of Section A, take
 $L$ initial positions with $\theta=L/N$ and $0<\theta\le\gamma/4$.
@@ -1811,7 +2149,7 @@ $$
 #### A decoder for each column
 
 Fix $T,j$. Draw $u$ uniformly independently of $(A,R)$.
-From $R,D,Z$ and $u$ finish the suffix on the queried table and use its acceptance bit to predict the parity in Lemma 14.
+From $R,D,Z$ and $u$ finish the suffix on the queried table and use its acceptance bit to predict the parity in Lemma 16.
 The suffix is determined because the zero data addresses outside the
 prefix are given, and all other labels there can be reconstructed. Even
 if a query changes the prefix, this still defines a prediction. For fixed
@@ -1827,7 +2165,7 @@ signed advantage. Thus $\mathbb{E} b_{Tj}\ge\gamma-4\theta$. Given $\mathcal{D}$
 late part of the parity is known and can be subtracted. The restriction
 of $u$ to $I_T$ is uniform and independent of the unknown column
 $X_{Tj}$ of length $e_T$. The other coordinates of $u$ are independent
-extra randomness. Lemma 16, followed by subadditivity, gives
+extra randomness. Lemma 18, followed by subadditivity, gives
 
 $$
 H(X\mid \mathcal{D})\le Mk+k\sum_T\mathbb{E} e_T
@@ -1859,7 +2197,7 @@ Summing proves the finite bound.
 
 Set $\gamma=1-2\varepsilon$. For $n/d\ge8192/\gamma^3$ use
 $k=\lfloor n/(4d)\rfloor$, $a=n-2k-1$ and
-$\theta=\lfloor\gamma N/8\rfloor/N$ in Theorem 17.
+$\theta=\lfloor\gamma N/8\rfloor/N$ in Theorem 19.
 Then $a\ge 2d+1$, $\theta\ge\gamma/16$, and $k\ge1024/\gamma^3$.
 A uniform $(d-1)$-set misses the $2k+1$ excluded positions with probability
 at least $1-(2k+1)(d-1)/n\ge1/4$. Thus
@@ -1875,7 +2213,7 @@ For smaller $n/d$ use Theorem 8 with $q=r=1$ and $S+1$.
 
 For one fixed permutation a shorter proof gives a useful constant. We include it to isolate the algebraic construction from the extra argument required by random schedules. Write $H_2(x)=-x\log x-(1-x)\log(1-x)$, with $0\log0=0$.
 
-### Proposition 18
+### Proposition 20
 
 For a fixed order, a one-pass algorithm in Theorem 8 requires at least $(1-H_2(\varepsilon))m/16$ bits of state. For lexicographic order the factor $1/16$ may be dropped.
 
@@ -1894,13 +2232,137 @@ $$
 
 Thus some placement separates $k\ge m/16$ coordinates. Fix all other pairs to $(0,0)$. In lexicographic order one can instead separate them all. Use first bit $u$ in Lemma 9 and first bit $d+\sum_j x_j$ modulo two in Theorem 11, extending the latter linear part to a basis.
 
-Give Alice a uniform $k$-bit vector $A$ and Bob a singleton at index $j$. The output reveals $A_j$ up to complementation, and the promise always holds. Alice sends the midpoint state $Z$. For public randomness $R$, including any private coins exposed for this simulation, the binary prediction error implies $H(A_j\mid Z,R)\le H_2(\varepsilon)$ for each fixed $j$. Indeed the prediction and its error bit determine $A_j$. Hence the standard one-way indexing argument [13](note/references.bib) gives
+Give Alice a uniform $k$-bit vector $A$ and Bob a singleton at index $j$. The output reveals $A_j$ up to complementation, and the promise always holds. Alice sends the midpoint state $Z$. For public randomness $R$, including any private coins exposed for this simulation, the binary prediction error implies $H(A_j\mid Z,R)\le H_2(\varepsilon)$ for each fixed $j$. Indeed the prediction and its error bit determine $A_j$. Hence the standard one-way indexing argument [20](note/references.bib) gives
 
 $$
 S\ge I(A;Z\mid R)=k-H(A\mid Z,R)\ge k(1-H_2(\varepsilon)).
 $$
 
 This proof permits the placement to depend on the fixed order. For a distribution over orders, correctness on each fixed table only controls the average error across orders. Choosing the placement after seeing the sampled order could violate that guarantee.
+
+## C. An elementary proof of the signed estimate
+
+For completeness we derive Lemma 3 using subspace counts
+and Parseval. We use the notation of Section 3. The weights
+are those of [30, Lemma 3.9](note/references.bib) with the substitution given there.
+
+**Proof.**
+
+#### Interpolation
+
+For the first assertion let $h=\lfloor m/4\rfloor$ and
+$J_*=\{\delta\}\cup\{\delta+12+i:0\le i<h\}$.
+The largest index is $\delta+11+h\le\delta+m/2=\ell-m/2$,
+since $11\le m/4$. Hence every rank used is at least $m/2$.
+Set $w_0=1$, put $w_j=0$ outside $\{0\}\cup J_*$, and take
+
+$$
+w_j=-\prod_{a\in J_*\setminus\{j\}}\frac{1-Q^a}{Q^j-Q^a}
+ \qquad(j\in J_*).
+$$
+
+Interpolation at $1$ yields $\sum_j w_j P(Q^j)=0$ for $\deg P\le h$.
+The weight at $\delta$ is negative with magnitude at most
+$\prod_{s\ge12}(1-2^{-s})^{-1}<2$. For $j=\delta+12+i$ each
+factor is at most $(1-Q^{-|a-j|})^{-1}$ in magnitude, with a further
+factor $Q^{a-j}$ when $a<j$. The product of denominator corrections
+on either side of $j$ is at most four, since
+
+$$
+\prod_{s\ge1}(1-Q^{-s})\ge
+ \tfrac12\cdot\tfrac34\left(1-\sum_{s\ge3}2^{-s}\right)>1/4 .
+$$
+
+The index $a=\delta$ alone saves $2^{-12-i}$. Summing bounds the
+tail by $16\sum_{i\ge0}2^{-12-i}=1/128$.
+
+#### Low frequencies
+
+Fix a nontrivial additive character $\psi$ of the field. For instance,
+compose any nonzero linear functional to its prime subfield with a
+nontrivial character there. Put $H(Z)=w_j/p_j$ on nullity $j$.
+Use the entrywise dot product and normalized coefficients
+$\widehat H(D)=\mathbb{E}_Z H(Z)\overline{\psi(D\cdot Z)}$.
+The characters indexed by $D$ are distinct by nondegeneracy, and
+invariance under invertible changes of bases makes the coefficients
+constant on each rank.
+
+For an $s$-space $W\le\mathbb F_Q^\ell$, $0\le s\le h$, the conditional
+probability that $ZW=0$ at nullity $j$ is
+
+$$
+\prod_{i=0}^{s-1}\frac{Q^j-Q^i}{Q^\ell-Q^i}.
+$$
+
+Indeed the kernel is a uniform $j$-space, and the ratio counts ordered
+independent vectors. This polynomial in $Q^j$ has degree $s$, so
+$\mathbb{E} H(Z)[ZW=0]=0$. The Fourier coefficients of the indicator equal
+$Q^{-\ell s}$ on matrices whose rows lie in $W$, and zero elsewhere.
+This follows by summing a character on the subspace with rows in
+$W^\perp$. As $W$ is a field-linear space the character annihilator
+is the ordinary orthogonal complement. Induct on $s$ starting at
+zero. Frequencies of smaller rank already vanish, and the remaining
+rank-$s$ terms in this support are nonempty and equal. Thus
+$\widehat H(D)=0$ for $\operatorname{rank} D\le h$.
+
+#### High frequencies
+
+Fix $D$ of rank $t>h$ and a supported matrix rank $z=\ell-j$.
+Then $t>m/4$ and $z\ge m/2$. Generate a uniform rank-$z$ matrix
+as $UV$ using independent uniform full-rank factors of sizes
+$\ell\times z$ and $z\times\ell$. For a given product, the columns
+of $U$ form an ordered basis of its image. Each basis determines $V$
+uniquely. Thus every product has $|\mathrm{GL}_z(\mathbb F_Q)|$ factorizations.
+
+Set $u=\operatorname{rank}(U^\top D)$ and $v=\lfloor m/8\rfloor$. Before conditioning
+$U$ on full rank, its columns are independent and uniform. The map
+$x\mapsto x^\top D$ has equal fibers over the row space of $D$. Thus
+the $z$ rows of $U^\top D$ are independent uniform points of a
+$t$-space. At most $4Q^{v(t-v)}$ subspaces have dimension $v$, by
+counting ordered bases. For each, the chance all these rows lie in
+it is $Q^{-z(t-v)}$. Conditioning on full rank costs at most four,
+because the probability is $\prod_{i=0}^{z-1}(1-Q^{i-\ell})>1/4$.
+A union bound gives
+
+$$
+\Pr[u\le v]\le16Q^{-(z-v)(t-v)}\le16Q^{-3m^2/64}.
+$$
+
+For fixed $U$, the character becomes the character at $U^\top D$ on
+$V$. The density of the full-row-rank law of $V$ relative to uniform
+has squared norm at most four. Its Fourier coefficients are equal at
+each rank. There are at least $Q^{u(z+\ell-u)}/16$ frequencies of
+rank $u$. The two full-rank factors of inner dimension $u$ have at
+least $Q^{zu}/4$ and $Q^{u\ell}/4$ choices, and each product has at
+most $Q^{u^2}$ factorizations. Parseval bounds the magnitude of the
+conditional character average by $8Q^{-u\ell/2}$. For $u>v$ this is at
+most $8Q^{-m^2/16}$. As $\sum_j|w_j|<4$ we obtain
+
+$$
+|\widehat H(D)|\le96Q^{-3m^2/64}\le Q^{-m^2/32}.
+$$
+
+#### Small positive rank over large fields
+
+For the second assertion the zero frequency cancels. For $D\ne0$
+and any $z\ge1$ the chance that $U^\top D=0$ is at most $4/Q$,
+using the first column before conditioning and the same factor four.
+Otherwise the character on an unrestricted $V$ has mean zero.
+Conditioning $V$ to have full row rank changes its mean by at most
+twice the failure probability, at most $2\sum_{i\ge1}Q^{-i}\le4/Q$.
+The absolute average at either rank is at most $8/Q$, giving $16/Q$
+for the difference.
+
+#### From coefficients to functions
+
+Under independent uniform inputs, Fourier inversion gives
+
+$$
+\sum_j w_j\mathbb{E}_{\mu_j} f(X)g(Y)=\mathbb{E} H(X+Y)f(X)g(Y)
+   =\sum_D\widehat H(D)\widehat f(-D)\widehat g(-D).
+$$
+
+Cauchy–Schwarz and Parseval give both assertions.
 
 ## References
 
@@ -1919,6 +2381,9 @@ Other feedback concerned random colorings, the mixture estimate, and
 the need for polynomial-time updates.
 Feedback supplied on earlier drafts also motivated a review of the
 information-complexity literature and the extension to general fields.
+Further AI-assisted feedback identified the exact rank specialization,
+the Kneser graph comparison and the connection with sample-based learning,
+and suggested seeking another application of the transfer.
 The author bears full responsibility for checking every mathematical
 argument, including the steps outside the formal development, and for
 the originality, citations and presentation of the work.

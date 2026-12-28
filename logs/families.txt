@@ -1,0 +1,6 @@
+GF(2): 8 affine and 8 Grassmann rank pairs, 260 signed lifts
+GF(3): 8 affine and 8 Grassmann rank pairs, 6570 signed lifts
+GF(4): 8 affine and 8 Grassmann rank pairs, 65552 signed lifts
+GF(5): 8 affine and 8 Grassmann rank pairs, 390650 signed lifts
+Grassmann fibers: 20160 changes of basis, 35 planes, 5 classes
+Exact intersection and layer-count inequalities: 108 parameters
