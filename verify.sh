@@ -21,3 +21,4 @@ python3 -B checks/families.py
 python3 -B checks/four_points.py
 python3 -B checks/suffix.py
 python3 -B checks/pivot.py
+python3 -B checks/row_bias.py

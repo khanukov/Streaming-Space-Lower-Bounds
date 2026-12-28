@@ -1,6 +1,6 @@
 # Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes
 
-**Dmitry Khanukov** · Research manuscript · Revision 7 · 28 December 2026
+**Dmitry Khanukov** · Research manuscript · Revision 8 · 28 December 2026
 
 [Paper, 16 pages](note/Streaming-AI-short.pdf) · [Full proofs](PROOF.md) · [Submission source](note/Streaming-AI-short-arXiv.zip) · [BibTeX](note/cite-this-work.bib) · [Verification map](VERIFICATION.md)
 
@@ -12,7 +12,7 @@ The algorithm can sample **any permutation independently of the labels** and rep
 
 | Result | Guarantee | Proof |
 | --- | --- | --- |
-| Generalized Reed–Muller and Grassmann codes | For $n/d$ sufficiently large in terms of the error, $p(S+1)=\Omega_\varepsilon((n/d)D\log Q)$ for code dimension $D$ and field size $Q$. For fixed $d$ one pass takes $\Theta_{d,\varepsilon}(n^{d+1}\log Q)$ bits. | [Theorem 1](PROOF.md#theorem-1-testing-an-information-set), §§2–4 |
+| Generalized Reed–Muller and Grassmann codes | For $n/d\ge16\lceil64\ln(12/\gamma)\rceil$, where $\gamma=1-2\varepsilon$, we prove $p(S+1)=\Omega(\gamma^2(n/d)D\log Q)$ for code dimension $D$ and field size $Q$. For fixed $d$ one pass takes $\Theta_{d,\varepsilon}(n^{d+1}\log Q)$ bits. | [Theorem 1](PROOF.md#theorem-1-testing-an-information-set), §§2–4 |
 | Binary Reed–Muller codes, $1\le d<n/2$ | $p(S+1)=\Omega_\varepsilon((n/d)\binom{n}{d})$ with exactly $K=\sum_{j=0}^d\binom{n}{j}$ selected points. The central one-pass gap remains of order $\sqrt n$. | [Theorem 2](PROOF.md#theorem-2-all-binary-degrees-below-half), §§4–5 |
 | Detecting one low-rank sum among $M$ matrix pairs | Distinguishing all ranks $R$ from one prescribed rank $m<R$ costs $\Theta_\varepsilon(M(1+m^2\log Q))$ bits for fixed positive error. Binary scalars admit a parity test. | [Theorem 3](PROOF.md#theorem-3-detecting-one-low-rank-sum), §§5.2 and 6 |
 
@@ -20,13 +20,19 @@ The algorithm can sample **any permutation independently of the labels** and rep
 
 The upper bound has deterministic polynomial-time updates. The paper leaves open a matching algorithm for growing $p$. The proof needs the same order on every pass. Section 7 explains what fails for changing or adaptive orders.
 
-## Changes from revision 6
+## Changes in revision 8
+
+Compared with [revision 7](https://github.com/khanukov/Streaming-Space-Lower-Bounds/tree/80077e8fc71383ef6a1485c7555f01508b3a57e7), Theorem 1 makes the error dependence explicit. Lemma 6 bounds the absolute bias of the difference of the two rank laws at each nonzero frequency by $Q^{\ell-m}/(Q^\ell-1)$, for $1\le m<\ell$. The proof conditions on all but one row. This small-rank estimate complements the specialization of Sherstov and Storozhenko used for large rank.
+
+[FieldTransfer.lean](lean/FieldTransfer.lean) proves the signed block kernel identity and the nullity calculation for one exceptional block in an upper triangular system over any field.
+
+## Scope compared with revision 6
 
 The two transfer proofs are now one proof over arbitrary finite fields. In the Grassmann construction, allowing changes to the right of each pivot makes the projected system block triangular. This removes the earlier condition $k\ge d$ for $k=\lfloor n/(16d)\rfloor$. One four-point construction gives the fixed-size promise throughout the binary range. The algorithm computes a single characteristic polynomial per update.
 
-The [previous 34-page paper](https://github.com/khanukov/Streaming-Space-Lower-Bounds/blob/d7a0ea0bb17606ce03707acad5f02ca49ae907f9/note/Streaming-AI-short.pdf) preserves the separate bounded-read results, larger binary defects, extremal exchanges and alternative proofs. The [revision notes](VERIFICATION.md#reading-revision-6) clarify two statements in that version. Those additional results are outside the current submission.
+The [34-page revision 6](https://github.com/khanukov/Streaming-Space-Lower-Bounds/blob/d7a0ea0bb17606ce03707acad5f02ca49ae907f9/note/Streaming-AI-short.pdf) preserves the separate bounded-read results, larger binary defects, extremal exchanges and alternative proofs. The [revision notes](VERIFICATION.md#reading-revision-6) clarify two statements in that version. Those additional results are outside the current submission.
 
-[Lean 4](lean/) checks selected binary identities. The [verification map](VERIFICATION.md) separates formal results, finite tests and historical material. The streaming and communication bounds are proved in the paper.
+[Lean 4](lean/) also checks selected binary identities. The [verification map](VERIFICATION.md) separates formal results, finite tests and historical material. The streaming and communication bounds are proved in the paper.
 
 ## Build and check
 
@@ -52,6 +58,7 @@ python3 -B checks/families.py
 python3 -B checks/suffix.py
 python3 -B checks/four_points.py
 python3 -B checks/pivot.py
+python3 -B checks/row_bias.py
 python3 -B checks/revision.py
 python3 -B checks/strengthened.py
 python3 -B checks/certificate.py

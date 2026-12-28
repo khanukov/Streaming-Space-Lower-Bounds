@@ -1,12 +1,12 @@
 # Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes
 
-**Dmitry Khanukov** · Revision 7 · 28 December 2026
+**Dmitry Khanukov** · Revision 8 · 28 December 2026
 
 [Typeset article](note/Streaming-AI-short.pdf) · [Source](note/Streaming-AI-short.tex) · [Formalization map](VERIFICATION.md)
 
 ## Abstract
 
-<!-- tex-sha256 5d41933b8aa159101e422df79ad4ea5cdd759030690801eec0528dcc02c98c1f -->
+<!-- tex-sha256 2d192e7a7489a92681442b20d60cc362554121ba7bf278d028c610f11b6410ec -->
 
 A known linear code has its coordinates labeled with two colors.
 How much memory is needed to decide whether each color determines
@@ -15,9 +15,10 @@ permutations independently of the labels and to repeat the sampled
 permutation for $p$ passes. For generalized Reed–Muller codes of
 degree $d$ in $n$ variables and Grassmann codes on $d$-subspaces of
 an $n$-dimensional space over a field of order $Q$, we prove
-$p(S+1)=\Omega_\varepsilon((n/d)D\log Q)$, where $S$ is space in bits,
-$D$ is the code dimension, and $n/d$ is sufficiently large in terms
-of the worst-case error $\varepsilon<1/2$. The bound holds even when
+$p(S+1)=\Omega(\gamma^2(n/d)D\log Q)$. Here $S$ is the space in bits,
+$D$ is the code dimension and $\gamma=1-2\varepsilon$ for worst-case
+error $\varepsilon<1/2$. It suffices that $n/d\ge16\lceil64\ln(12/\gamma)\rceil$.
+The bound holds even when
 one color has exactly $D$ coordinates and the other is guaranteed to span.
 For fixed $d$ this gives the tight one-pass bound
 $\Theta_{d,\varepsilon}(n^{d+1}\log Q)$ uniformly in $Q$.
@@ -53,7 +54,8 @@ there are at most $2^S$ states, including persistent halting states.
 All retained input information must be in the state. Computation between
 observations is unrestricted. Error is at most $0\le\varepsilon<1/2$ on each
 promised labeling, averaged over the tape. This includes fixed orders
-and uniformly random orders. Logs are base two unless marked $\ln$.
+and uniformly random orders. Write $\gamma=1-2\varepsilon$ for the advantage.
+Logs are base two unless marked $\ln$.
 
 ### 1.1. Results
 
@@ -68,8 +70,8 @@ standard row, so $D=\binom{n}{d}$.
 
 ### Theorem 1 (Testing an information set)
 
-In either family let $d\ge1$ and $n/d\ge C_\varepsilon$ for a constant
-depending only on the error. Fix any integer
+In either family let $d\ge1$ and
+$n/d\ge C_\varepsilon=16\lceil64\ln(12/\gamma)\rceil$. Fix any integer
 $1\le\delta\le\lfloor n/(2048d)\rfloor$. Even on the promise
 
 $$
@@ -79,10 +81,10 @@ $$
 deciding whether $U$ is an information set requires
 
 $$
-p(S+1)=\Omega_\varepsilon\big((n/d)D\log Q\big).\tag{1}
+p(S+1)=\Omega\big(\gamma^2(n/d)D\log Q\big).\tag{1}
 $$
 
-For fixed $d$ the one-pass space is $\Theta_{d,\varepsilon}(n^{d+1}\log Q)$
+The implicit constant is absolute. For fixed $d$ and $\varepsilon$ the one-pass space is $\Theta_{d,\varepsilon}(n^{d+1}\log Q)$
 bits as $n$ grows, uniformly in $Q$. The upper bound is deterministic,
 takes polynomial time in $n,D,\log Q$ per observation and also tests
 both colors without a promise.
@@ -197,8 +199,9 @@ $$
 \mathbb{E}_\phi P_\phi=\pi,\qquad \mathrm{Var}_\phi P_\phi\le4\pi Q^{-2k}.\tag{2}
 $$
 
-For $k\ge k_0(\varepsilon)$ and $1\le\delta\le\lfloor k/128\rfloor$, we have
-$p(S+1)=\Omega_\varepsilon(Mk^2\log Q)$.
+For $k\ge k_0(\varepsilon)=\lceil64\ln(12/\gamma)\rceil$ and
+$1\le\delta\le\lfloor k/128\rfloor$, we have
+$p(S+1)=\Omega(\gamma^2Mk^2\log Q)$ with an absolute constant.
 
 **Proof.** Fix an input to Theorem 3 with $M$ pairs of order
 $\ell=\lfloor k/16\rfloor$ and sum ranks $\ell$ or $\ell-\delta$.
@@ -331,13 +334,16 @@ $$
 96kQ^{-k}+2\exp(-k/64)+2Q^{\delta-\ell}.
 $$
 
-There is no factor $M$. Choose $k_0(\varepsilon)\ge128$ so the display is at
-most $(1-2\varepsilon)/4$ uniformly for $Q\ge2$ and the stated $\delta$.
+There is no factor $M$. Put $u=\exp(-k/64)\le\gamma/12$.
+Since $k\ge k_0(\varepsilon)\ge128$, we have $96k\le2^{k/2}$ and
+$\ell-\delta\ge7k/128-1\ge3k/64$. Hence $96kQ^{-k}$ and
+$Q^{\delta-\ell}$ are each at most $u^2$ for all $Q\ge2$.
+The total increase is at most $2u+3u^2\le3u\le\gamma/4$.
 
 Each player can evaluate membership in its half from the public
 addresses and its own selections. Exchanging the state at boundaries
 and announcing the answer costs at most $2p(S+1)$ bits. Theorem 3
-applies at advantage at least $(1-2\varepsilon)/2$, with $\ell-\delta=\Omega(k)$.
+applies at advantage at least $\gamma/2$, with $\ell-\delta=\Omega(k)$.
 This proves the lemma.
 
 ## 3. Two encodings of private rows
@@ -440,7 +446,7 @@ $$
  \le\sum_{r\ge1}\left(\frac{8}{10k}\right)^r<\frac12,
 $$
 
-since $a\ge10dk$. For $h<d$ let $E_h$ be the span of the first-group
+since $a\ge10dk$ and $k\ge128$. For $h<d$ let $E_h$ be the span of the first-group
 vectors $e_j$ with $j>t_h$ and $j\notin T$. Put $E_d=0$.
 These spaces are nested, with $\dim E_h\ge2(d-h)$ by the suffix
 starting at $t_h$.
@@ -621,7 +627,7 @@ allowing a final unpaired coordinate. For each pair and each
 $(d-1)$-set $T$ strictly after that pair, form a group indexed by $i$ with
 
 $$
-P_i=T\cup\{u_j\},\quad Q_i=T\cup\{v_j\},\quad
+P_i=T\cup\{u_j\},\quad R_i=T\cup\{v_j\},\quad
  V_i=P_i\cup\{z\},\quad W_i=P_i\cup\{v_j\}.
 $$
 
@@ -638,23 +644,23 @@ Indeed we take alternate terms, starting with the largest, of the
 sum of $\binom{t}{d-1}$ for $0\le t\le n-3$. The last inequality
 uses $n\ge2d+1$.
 
-Start with the radius-$d$ ball. Remove all $P_i,Q_i$. Alice puts
-back $P_i$ if $a_i=1$ and $Q_i$ otherwise. Bob inserts $V_i$ if
+Start with the radius-$d$ ball. Remove all $P_i,R_i$. Alice puts
+back $P_i$ if $a_i=1$ and $R_i$ otherwise. Bob inserts $V_i$ if
 $b_i=1$ and $W_i$ otherwise. Each group contributes two points, so
 $|U|=K$. Let $h=\sum_i a_i b_i$ over the integers.
 
 A multilinear polynomial of degree at most $d$ vanishing on all
 unchanged points has zero coefficients except possibly those at
-$P_i,Q_i$, by increasing set size. Denote these coefficients by
+$P_i,R_i$, by increasing set size. Denote these coefficients by
 $\xi_i,\eta_i$. Of all reserved low points only $P_i$ lies in $V_i$,
 since it is the only $d$-subset avoiding $z$. In $W_i$ the only ones
-are $P_i,Q_i$, since deleting a member of $T$ leaves the first
+are $P_i,R_i$, since deleting a member of $T$ leaves the first
 occupied pair doubly occupied. The equations therefore separate.
 
 | $a_i$ | $b_i$ | Selected rows | Evaluations forced to zero | Free coefficient |
 | --- | --- | --- | --- | --- |
-| 0 | 0 | $Q_i,W_i$ | $\eta_i,\ \xi_i+\eta_i$ | none |
-| 0 | 1 | $Q_i,V_i$ | $\eta_i,\ \xi_i$ | none |
+| 0 | 0 | $R_i,W_i$ | $\eta_i,\ \xi_i+\eta_i$ | none |
+| 0 | 1 | $R_i,V_i$ | $\eta_i,\ \xi_i$ | none |
 | 1 | 0 | $P_i,W_i$ | $\xi_i,\ \xi_i+\eta_i$ | none |
 | 1 | 1 | $P_i,V_i$ | $\xi_i,\ \xi_i$ | $\eta_i$ |
 
@@ -667,11 +673,11 @@ with the same pattern of exchanges. With a star denoting the flip,
 relabel each group as
 
 $$
-(P'_i,Q'_i,V'_i,W'_i)=(W_i^*,V_i^*,Q_i^*,P_i^*).
+(P'_i,R'_i,V'_i,W'_i)=(W_i^*,V_i^*,R_i^*,P_i^*).
 $$
 
 Inclusion reverses, so the incidence pattern is unchanged. The
-unselected high point becomes $P'_i$ if $b_i=1$ and $Q'_i$ otherwise.
+unselected high point becomes $P'_i$ if $b_i=1$ and $R'_i$ otherwise.
 The unselected low point becomes $V'_i$ if $a_i=1$ and $W'_i$
 otherwise. Thus the table applies with the parties exchanged and
 $\nu(U^c)=h$. We will only use $h=0,1$.
@@ -681,8 +687,8 @@ $\nu(U^c)=h$. We will only use $h=0,1$.
 We need an estimate that survives averaging over orders. We give
 the cut-and-paste argument of Bar-Yossef et al. [2, Lemma 6.3](note/references.bib)
 in the form used here. Under $\mu_0$ all pairs $(a_i,b_i)$ are
-independent. Independent fair bits $D_i,Z_i$ determine pair $i$.
-Selector $D_i$ chooses which party gets $Z_i$, with the other bit zero.
+independent. Independent fair bits $J_i,Z_i$ determine pair $i$.
+Selector $J_i$ chooses which party gets $Z_i$, with the other bit zero.
 Under $\mu_i$, replace pair $i$ by $(1,1)$ and leave the others
 independent with their original laws. Write $\Delta_i$ for the absolute
 difference of acceptance probabilities under $\mu_i$ and $\mu_0$.
@@ -695,7 +701,7 @@ For any deterministic two-party protocol with transcript length at most $C$ bits
 $D_{\mathrm{KL}}^{\mathrm{nat}}(P\Vert \bar P)\ge-2\ln\sum_t\sqrt{P(t)\bar P(t)}\ge2\mathcal{H}^2(P,\bar P)$.
 The triangle inequality via $\bar P$ now gives $\mathcal{H}^2(P,Q)\le 2\ln(2) I(Z;\text{transcript})$, with information in bits.
 
-Fix $i$ and $D_{-i}$. Let $P_{uv}$ be the transcript law with pair $i$ fixed to $(u,v)$. The remaining inputs of the two parties are independent under this conditioning. Each transcript has a rectangular preimage, since each successive message restricts just one side for a fixed history. Hence pointwise $P_{00}P_{11}=P_{01}P_{10}$. Writing $\alpha=\mathcal{H}(P_{00},P_{10})$ and $\beta=\mathcal{H}(P_{00},P_{01})$ gives
+Fix $i$ and $J_{-i}$. Let $P_{uv}$ be the transcript law with pair $i$ fixed to $(u,v)$. The remaining inputs of the two parties are independent under this conditioning. Each transcript has a rectangular preimage, since each successive message restricts just one side for a fixed history. Hence pointwise $P_{00}P_{11}=P_{01}P_{10}$. Writing $\alpha=\mathcal{H}(P_{00},P_{10})$ and $\beta=\mathcal{H}(P_{00},P_{01})$ gives
 
 $$
 \mathcal{H}(P_{00},P_{11})=\mathcal{H}(P_{01},P_{10})\le\alpha+\beta.
@@ -708,13 +714,13 @@ $$
  =\tfrac{5\sqrt2}4(\alpha+\beta).
 $$
 
-Averaging over $D_{-i}$ and squaring gives $\Delta_i^2\le(25/4)\mathbb{E}(\alpha^2+\beta^2)$. The fair-bit inequality for the two choices of $D_i$ gives $\mathbb{E}(\alpha^2+\beta^2)\le4\ln(2) I(Z_i;\Pi\mid D)$ for transcript $\Pi$ under $\mu_0$.
+Averaging over $J_{-i}$ and squaring gives $\Delta_i^2\le(25/4)\mathbb{E}(\alpha^2+\beta^2)$. The fair-bit inequality for the two choices of $J_i$ gives $\mathbb{E}(\alpha^2+\beta^2)\le4\ln(2) I(Z_i;\Pi\mid J)$ for transcript $\Pi$ under $\mu_0$.
 
-The $Z_i$ are independent given $D$. Thus $\sum_i I(Z_i;\Pi\mid D)\le I(Z;\Pi\mid D)\le C$ by conditional subadditivity and padding to fixed length. For public randomness condition on the coins and use Jensen's inequality.
+The $Z_i$ are independent given $J$. Thus $\sum_i I(Z_i;\Pi\mid J)\le I(Z;\Pi\mid J)\le C$ by conditional subadditivity and padding to fixed length. For public randomness condition on the coins and use Jensen's inequality.
 
 ### 5.3. Separating the addresses
 
-Write $\gamma=1-2\varepsilon$. Invertible affine substitutions preserve the space of degree at most $d$
+Invertible affine substitutions preserve the space of degree at most $d$
 in both directions, and hence preserve both nullities. Independently of
 the tape, apply a uniform
 invertible affine permutation to the construction. Fix the tape and
@@ -791,8 +797,8 @@ $$
 $$
 
 where the norms use $U_G$. For any $m\ge1$, the weights $w_0=1$,
-$w_\delta=-1$, zero elsewhere, give the same inequality with $16/Q$
-in place of $Q^{-m^2/32}$.
+$w_\delta=-1$, zero elsewhere, give the same inequality with
+$Q^{\ell-m}/(Q^\ell-1)\le(4/3)Q^{-m}$ in place of $Q^{-m^2/32}$.
 
 **Proof.** The first bound is a specialization of Sherstov and Storozhenko.
 Use [21, Lemma 3.9 and equations (3.19)–(3.20)](note/references.bib), with numbering
@@ -822,17 +828,28 @@ $$
 
 in absolute value.
 
-For the second bound the frequency zero cancels. At either positive
-rank $r\in\{\ell,m\}$ write a uniform rank-$r$ matrix as $UV$ with
-independent uniform full-rank factors of sizes $\ell\times r$ and
-$r\times\ell$. Uniformity follows by left and right invariance. For a
-nonzero frequency matrix $B$, the chance of $U^\top B=0$ is at most
-$1/Q$ by the first uniform nonzero column. Otherwise the corresponding
-additive character of $UV$ averages to zero for unrestricted uniform
-$V$, since the linear form on its entries is nonzero. Conditioning
-$V$ to have full row rank changes the mean by at most $2/(Q-1)$,
-twice the probability bound for rank failure obtained by exposing
-successive rows. The two ranks together cost at most $16/Q$.
+For the second bound the zero frequency cancels. Fix a nonzero
+frequency and a row with nonzero coefficient vector $b$ in its
+character. In a uniform rank-$r$ matrix expose all other rows.
+Their span $L$ has dimension $s=r$ or $r-1$. Given $s$, the space
+$L$ is uniform by right invariance. Thus
+
+$$
+\Pr[L\subseteq b^\perp\mid s]=\frac{Q^{\ell-s}-1}{Q^\ell-1},
+$$
+
+by counting nonzero vectors of $L^\perp$. The exposed rows contribute
+a phase of modulus one. The last row is uniform on $L$ if $s=r$ and
+uniform outside $L$ if $s=r-1$. Character orthogonality gives mean
+zero in either case unless $L\subseteq b^\perp$. In that event the
+mean of the last row's character is respectively $1$ or
+$-1/(Q^{\ell-s}-1)$, since its sum over the whole space is zero.
+
+After averaging, the absolute bias is at most
+$(Q^{\ell-r}-1)/(Q^\ell-1)$ for $s=r$, and $1/(Q^\ell-1)$ for
+$s=r-1$. At rank $m<\ell$ the first bound dominates. At full rank
+only the second case occurs. Adding the two bounds gives
+$Q^{\ell-m}/(Q^\ell-1)\le(4/3)Q^{-m}$ since $\ell\ge2$.
 
 In both cases the signed expression is the independent
 uniform average of $f(X)g(Y)H(X+Y)$. Expanding $H$ in additive
@@ -842,12 +859,12 @@ $\|f\|_2\|g\|_2$.
 
 ### 6.2. Information on full-rank inputs alone
 
-Include all public coins and the answer in the transcript $T$. Private
+Include all public coins and the answer in the transcript $\Pi$. Private
 coins of the two players are independent. Define the internal information
 of a protocol under $\mu$ by
 
 $$
-\operatorname{IC}_\mu(T)=I_\mu(X;T\mid Y)+I_\mu(Y;T\mid X).
+\operatorname{IC}_\mu(\Pi)=I_\mu(X;\Pi\mid Y)+I_\mu(Y;\Pi\mid X).
 $$
 
 By the chain rule, including input-independent public coins here is
@@ -856,12 +873,12 @@ equivalent to conditioning both mutual informations on those coins.
 ### Lemma 7
 
 Suppose a bounded-communication protocol distinguishes $\mu_0$ from
-$\mu_\delta$ with error at most $1/8$ under each law. If $m=\ell-\delta \ge96$ and $\delta\ge1$, then $\operatorname{IC}_{\mu_0}(T)\ge m^2\log Q/256$. If $m\ge1$ and $\log Q\ge128$, the cost is at least
-$(\log Q)/16$.
+$\mu_\delta$ with error at most $1/8$ under each law. If $m=\ell-\delta \ge96$ and $\delta\ge1$, then $\operatorname{IC}_{\mu_0}(\Pi)\ge m^2\log Q/256$. If $m\log Q\ge128$, the cost is at least
+$(m\log Q)/16$.
 
 **Proof.** Use Lemma 6 with bound $2^{-\lambda}$, where
-$\lambda=m^2\log Q/32$ in the first case and $\lambda=(\log Q)/2$
-in the second, since $16/Q\le Q^{-1/2}$ there. In both cases
+$\lambda=m^2\log Q/32$ in the first case and $\lambda=(m\log Q)/2$
+in the second, since $(4/3)Q^{-m}\le Q^{-m/2}$ there. In both cases
 $\lambda\ge64$. We will prove a lower bound of $\lambda/8$.
 
 #### Clipping a leaf
@@ -901,11 +918,11 @@ $$
 
 #### Charging the discarded mass
 
-Under the actual law $P$ of $(X,Y,T)$ on $\mu_0$, acceptance is at
+Under the actual law $P$ of $(X,Y,\Pi)$ on $\mu_0$, acceptance is at
 least $7/8$. Clipping leaves a term unchanged unless the event
-$E=\{f_T(X)>2^s\ \text{or}\ g_T(Y)>2^s\}$ occurs. Thus
+$E=\{f_\Pi(X)>2^s\ \text{or}\ g_\Pi(Y)>2^s\}$ occurs. Thus
 $P(E)\ge7/8-a_0\ge1/2$. Compare with
-$P_* = U_G\otimes U_G\otimes P_T$, using the actual transcript
+$P_* = U_G\otimes U_G\otimes P_\Pi$, using the actual transcript
 marginal on full inputs. Markov's inequality at each leaf gives
 $P_*(E)\le2^{1-s}$. By binary data processing, in bits,
 
@@ -916,11 +933,11 @@ $$
 The input marginals under $\mu_0$ are uniform, and the joint density
 relative to their product is $1/p_0$ throughout its support. Hence
 $I_{\mu_0}(X;Y)=\log(1/p_0)\le2$. The divergence on the left equals
-$I_{\mu_0}(XY;T)+I_{\mu_0}(X;Y)$. Finally the chain rule gives
+$I_{\mu_0}(XY;\Pi)+I_{\mu_0}(X;Y)$. Finally the chain rule gives
 
 $$
-\operatorname{IC}_{\mu_0}(T)
- =I(XY;T)-I(X;Y)+I(X;Y\mid T)
+\operatorname{IC}_{\mu_0}(\Pi)
+ =I(XY;\Pi)-I(X;Y)+I(X;Y\mid \Pi)
  \ge(s-1)/2-5\ge\lambda/8.
 $$
 
@@ -932,13 +949,12 @@ $$
 
 First take $R\ge2$ and prove the lower bound for $\ell=R$.
 An instance of order $R$ embeds into any larger order by zero padding.
-Set $\delta=\ell-m$. First suppose $m\ge96$ or both $m\ge1$ and
-$\log Q\ge128$. Run a protocol of cost $C$ independently
+Set $\delta=\ell-m$. First suppose $m\ge96$ or $m\log Q\ge128$. Run a protocol of cost $C$ independently
 $O((1-2\varepsilon)^{-2})$ times and take a majority, reducing worst-case
 error to $1/8$. This follows, for example, by applying Chebyshev to
 the number of successes in an odd number of trials at least
 $8/(1-2\varepsilon)^2$. We include the final answer in the cost. Denote
-the amplified transcript by $T$.
+the amplified transcript by $\Pi$.
 
 Under $\mu_0^{\otimes M}$ embed a single input at position $i$.
 Publicly sample $X_{<i}$ and $Y_{>i}$ from their respective marginals.
@@ -956,41 +972,41 @@ The extra public data are independent of the embedded pair. Under
 the all-full law the embedded Alice term is therefore
 
 $$
-I(X_i;T\mid Y_i,X_{<i},Y_{>i})
- \le I(X_i;T\mid Y^M,X_{<i}).
+I(X_i;\Pi\mid Y_i,X_{<i},Y_{>i})
+ \le I(X_i;\Pi\mid Y^M,X_{<i}).
 $$
 
-To see this, first append $Y_{<i}$ to $T$. It is independent of
+To see this, first append $Y_{<i}$ to $\Pi$. It is independent of
 $X_i$ conditional on the original conditioning variables, so the
 chain rule moves it to the conditioning at zero cost. The corresponding
-Bob term is at most $I(Y_i;T\mid X^M,Y_{>i})$ by appending $X_{>i}$.
+Bob term is at most $I(Y_i;\Pi\mid X^M,Y_{>i})$ by appending $X_{>i}$.
 Summing in opposite orders gives at most
-$I(X^M;T\mid Y^M)+I(Y^M;T\mid X^M)$, at most twice the amplified
+$I(X^M;\Pi\mid Y^M)+I(Y^M;\Pi\mid X^M)$, at most twice the amplified
 communication cost by conditioning on public coins. Lemma 7
 charges $\Omega(1+m^2\log Q)$ per block. For $1\le m<96$ in this
-argument the missing factor $m^2$ is bounded by $95^2$.
+argument the missing factor $m$ is bounded by $95$.
 
 #### Rank zero and bounded parameters
 
 It remains to prove $\Omega((1-2\varepsilon)^2 M)$ when $m=0$, or when
-$m<96$ and $\log Q<128$. Encode one pair of bits in each block.
+$1\le m<96$ and $m\log Q<128$. Encode one pair of bits in each block.
 For inputs $00,01,10,11$ realize the sums
-$I,P,D,P+D-I$ using Alice's choices $0,D-I$ and Bob's $I,P$.
-Take both $P,D$ equal to the identity outside the indicated subspace.
-If $Q>2$, on a $\delta$-space set $P=aI$, $D=(1-a)I$ with
+$I,P,J,P+J-I$ using Alice's choices $0,J-I$ and Bob's $I,P$.
+Take both $P,J$ equal to the identity outside the indicated subspace.
+If $Q>2$, on a $\delta$-space set $P=aI$, $J=(1-a)I$ with
 $a\notin\{0,1\}$. For $Q=2$ and $\delta\ge2$, on this space use a
 direct sum $P$ of companion matrices of $x^2+x+1$ and $x^3+x+1$,
-and $D=I+P$. Every integer at least two is a sum of twos and threes.
+and $J=I+P$. Every integer at least two is a sum of twos and threes.
 Neither polynomial vanishes at zero or one. When $Q=2$ and $\delta=1$,
 on the first two coordinates use instead
 $P=\left(\begin{matrix}0&1\\1&0\end{matrix}\right)$ and
-$D=\left(\begin{matrix}1&1\\0&1\end{matrix}\right)$.
-In each case $P,D$ are invertible and only the last sum loses rank,
+$J=\left(\begin{matrix}1&1\\0&1\end{matrix}\right)$.
+In each case $P,J$ are invertible and only the last sum loses rank,
 by exactly $\delta$.
 
-If $R=1$ and $\ell\ge2$, let $P=e_1 e_1^\top$, $D=e_1 e_2^\top$ and
-$U=P+D$. Give Alice choices $0,D-U$ and Bob choices $U,P$.
-The four sums $U,P,D,0$ have ranks $1,1,1,0$ over every field.
+If $R=1$ and $\ell\ge2$, let $P=e_1 e_1^\top$, $J=e_1 e_2^\top$ and
+$U=P+J$. Give Alice choices $0,J-U$ and Bob choices $U,P$.
+The four sums $U,P,J,0$ have ranks $1,1,1,0$ over every field.
 For $\ell=1$ and $Q>2$ the scalar construction above works.
 In all these reductions Lemma 5 on $M$ bit pairs gives the
 claim, since each acceptance gap is at least $1-2\varepsilon$. For the
@@ -1016,16 +1032,16 @@ nonzero scalar with probability $1/2$.
 Each trial costs $O(1+m^2\log Q)$ bits and succeeds on a high block
 with probability at least $1/32$. Move to the next block at the first
 success. Accept only if all blocks are certified within
-$D=64(M+\lceil\log(1/\varepsilon)\rceil)$ trials. A low block can never be
-certified. On an all-high input let $Z$ count successes in $D$ trials,
+$b=64(M+\lceil\log(1/\varepsilon)\rceil)$ trials. A low block can never be
+certified. On an all-high input let $Y$ count successes in $b$ trials,
 counting every trial after completion as a success. Conditional on any
 history, the next success indicator $I$ has
 $\mathbb{E}[2^{-I}\mid\text{history}]\le 1-1/64$. Iterating and applying
 Markov's inequality gives
 
 $$
-\Pr[Z<M]\le 2^M\mathbb{E} 2^{-Z}\le 2^M(1-1/64)^D
- \le 2^{M-D/64}\le\varepsilon.
+\Pr[Y<M]\le 2^M\mathbb{E} 2^{-Y}\le 2^M(1-1/64)^b
+ \le 2^{M-b/64}\le\varepsilon.
 $$
 
 This is a single budget for the list, with no union bound over blocks.
@@ -1107,12 +1123,12 @@ the labels. Both changes break the simulation of Section 2.
 
 #### Verification
 
-Lean 4 checks selected binary identities, including the two-color
-equations for four-point groups under incidence hypotheses, dimension
-counts, a binary block kernel identity and finite averaging.
-The concrete choice of all groups here, the general-field constructions,
-the probability and information bounds, the algorithm and the streaming
-theorems are paper proofs. The companion
+Lean 4 checks the signed kernel and nullity identity in (3)
+and the single-exception block triangular nullity argument over arbitrary
+fields. It also checks selected binary incidence, dimension and finite
+averaging statements. The concrete encodings, their incidence and
+concentration estimates, the information and simulation arguments,
+the algorithm and the main theorems are paper proofs. The companion
 [repository](https://github.com/khanukov/Streaming-Space-Lower-Bounds)
 gives the correspondence.
 

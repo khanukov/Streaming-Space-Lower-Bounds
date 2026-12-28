@@ -12,6 +12,17 @@ def require(condition, message):
         raise SystemExit(message)
 
 
+def manuscript_revision(cff):
+    """Keep the manuscript revision independent of the software release number."""
+    notes = re.findall(r'^\s*notes:\s*.*?\brevision ([1-9]\d*),', cff, re.M)
+    require(len(notes) == 1, 'Missing or ambiguous manuscript revision in CITATION.cff')
+    versions = re.findall(r'^version:[ \t]*(["\x27]?)(\d+\.\d+\.\d+(?:-rc[1-9]\d*)?)\1[ \t]*$', cff, re.M)
+    require(len(versions) == 1, 'Expected a release or release candidate in CITATION.cff')
+    candidate = versions[0][1].partition('-rc')[2]
+    require(not candidate or candidate == notes[0], 'Release candidate differs from manuscript revision')
+    return notes[0]
+
+
 def preprint_fields(tex):
     """Convert only the manuscript's abstract macros to standard arXiv notation."""
     title = re.search(r'\\title\{([^}]+)\}', tex)[1].replace('\\\\', ' ').replace('--','-')
@@ -58,7 +69,7 @@ def check_bundle(folder, stem, archived=False):
         cff = (ROOT / 'CITATION.cff').read_text()
         cite = (path / 'cite-this-work.bib').read_text()
         require(title in cff and title in cite, 'Title mismatch')
-        rev = re.search(r'version: "[^"]+-rc(\d+)"', cff)[1]
+        rev = manuscript_revision(cff)
         require(all('revision '+rev+',' in entry for entry in (cff, cite)), 'Revision mismatch')
         proof = (ROOT / 'PROOF.md').read_text()
         require('tex-sha256 '+sha256(tex_bytes).hexdigest() in proof, 'Regenerate PROOF.md')

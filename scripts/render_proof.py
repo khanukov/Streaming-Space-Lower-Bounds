@@ -6,6 +6,7 @@ The LaTeX file and BibTeX database are the authoritative sources.
 import re
 from pathlib import Path
 from hashlib import sha256
+from check_paper import manuscript_revision
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTE = ROOT / 'note'
@@ -149,9 +150,10 @@ tags = re.findall(r'\\tag\{([^}]+)\}', doc)
 expected = [str(i+1) for i in range(len(equations))]
 if not equations or equations != expected or tags != expected:
     raise SystemExit(f'Check equation numbering. TeX {equations}, Markdown {tags}')
-header = """# Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes
+revision = manuscript_revision((ROOT / 'CITATION.cff').read_text())
+header = f"""# Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes
 
-**Dmitry Khanukov** · Revision 7 · 28 December 2026
+**Dmitry Khanukov** · Revision {revision} · 28 December 2026
 
 [Typeset article](note/Streaming-AI-short.pdf) · [Source](note/Streaming-AI-short.tex) · [Formalization map](VERIFICATION.md)
 

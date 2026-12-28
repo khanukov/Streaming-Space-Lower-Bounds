@@ -45,6 +45,8 @@ jobs:
         shell: bash
       - run: python3 -B checks/pivot.py | diff -u logs/pivot.txt -
         shell: bash
+      - run: python3 -B checks/row_bias.py | diff -u logs/row_bias.txt -
+        shell: bash
   kernel:
     name: Lean build and kernel replay
     runs-on: ubuntu-24.04

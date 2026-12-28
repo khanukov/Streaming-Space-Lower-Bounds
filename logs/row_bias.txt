@@ -1,0 +1,5 @@
+GF(2), order 2, 15 nonzero frequencies, maximum absolute signed biases for m=1..1: 2/3
+GF(3), order 2, 80 nonzero frequencies, maximum absolute signed biases for m=1..1: 9/32
+GF(4), order 2, 255 nonzero frequencies, maximum absolute signed biases for m=1..1: 16/75
+GF(5), order 2, 624 nonzero frequencies, maximum absolute signed biases for m=1..1: 25/144
+GF(2), order 3, 511 nonzero frequencies, maximum absolute signed biases for m=1..2: 24/49, 8/49

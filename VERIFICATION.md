@@ -1,21 +1,22 @@
 # Verification map
 
-The [paper](note/Streaming-AI-short.pdf) contains the proofs of Theorems 1–3. The [Markdown version](PROOF.md) is generated from the same TeX file. The Lean development checks selected binary statements. All three main theorems require arguments outside Lean.
+The [paper](note/Streaming-AI-short.pdf) contains the proofs of Theorems 1–3. The [Markdown version](PROOF.md) is generated from the same TeX file. The Lean development checks selected binary statements and two linear-algebra arguments over arbitrary fields. All three main theorems require arguments outside Lean.
 
 ## Lean 4
 
-| Part of revision 7 | Formal statement | Scope |
+| Part of revision 8 | Formal statement | Scope |
 | --- | --- | --- |
 | §1, binary interpretation | [Consequences.lean](lean/Consequences.lean) · `space`, `nullity`, `free_dimension`, `flip_nullity`, `ai_gt` | The immunity threshold is equivalent to two trivial binary kernels. Nullity is the dimension of a coefficient submodule. |
-| §2, equation (3) | [Transfer.lean](lean/Transfer.lean) · `lift_kernel`, `lift_dimension` | The binary block kernel is linearly equivalent to the kernel of the sum. The distribution of the block and the extension to general fields are proved in the text. |
+| §2, equation (3) | [FieldTransfer.lean](lean/FieldTransfer.lean) · `signed_kernel`, `signed_dimension` | Over any field the signed block lift, including its invertible change of variables, has a kernel linearly equivalent to that of the sum. The law of that kernel is a paper proof. [Transfer.lean](lean/Transfer.lean) retains the earlier binary calculation. |
 | §3.1, local equations | [Transfer.lean](lean/Transfer.lean) · `anchors_iff`, `simultaneous` | Local binary conditions on affine coefficients and simultaneous triviality of kernels. The Newton interpolation proof and layer count are on paper. |
-| §5.1, four-point table | [LocalRank.lean](lean/LocalRank.lean) · `Slots.kernel`, `Slots.opposite_selected`, `Slots.opposite_kernel`, `Slots.both_full_iff` | The abstract incidence conditions imply the coefficient descriptions, including the reversed system at the central degree. The first occupied pair construction in revision 7 and the count of its groups are proved on paper. |
+| §3.2, triangularity | [FieldTransfer.lean](lean/FieldTransfer.lean) · `triangular_kernel`, `triangular_dimension` | Given invertible aggregate diagonal blocks for the earlier and later layers, the whole system has the nullity of the middle block. The wedge expansion, pivot sets, suffix count and invertibility of those aggregate blocks are proved in the paper. |
+| §5.1, four-point table | [LocalRank.lean](lean/LocalRank.lean) · `Slots.kernel`, `Slots.opposite_selected`, `Slots.opposite_kernel`, `Slots.both_full_iff` | The abstract incidence conditions imply the coefficient descriptions, including the reversed system at the central degree. The first occupied pair construction introduced in revision 7 and the count of its groups are proved on paper. |
 | §5.1, central degree | [Consequences.lean](lean/Consequences.lean) · `Slots.dimensions`, `Slots.balanced`, `Slots.exact_immunity` | Under the size and incidence hypotheses at $n=2d+1$, both nullities equal the collision count, the selected set has size $2^{n-1}$ and a collision gives immunity $d$. |
 | §5.3, compatible assignments | [LocalRank.lean](lean/LocalRank.lean) · `Coloring.coverage`, `Coloring.weighted_bound` | A finite averaging inequality conditional on compatible prescriptions and a budget. The protocol, affine placement and probability estimates are paper arguments. |
 
 The law comparison in Lemma 4, the Grassmann construction and concentration proof, the algorithm, the off-center size and rank argument, the disjointness and rank information inequalities in Lemmas 5–7 and the complexity bounds are proved in the paper.
 
-[Audit.lean](lean/Audit.lean) reports dependencies. [Replay.lean](lean/Replay.lean) checks local declarations against the kernel and rejects theorem dependencies beyond propositional extensionality, classical choice and quotient soundness. The [recorded log](logs/lean.txt) includes helper declarations and is unchanged from revision 6. CI rebuilds the pinned Lean project and runs the audit and replay.
+[Audit.lean](lean/Audit.lean) reports dependencies. [Replay.lean](lean/Replay.lean) checks local declarations against the kernel and rejects theorem dependencies beyond propositional extensionality, classical choice and quotient soundness. The [recorded log](logs/lean.txt) contains the version, local builds, printed axiom dependencies and replay results from the [field extension run](https://github.com/khanukov/Streaming-Space-Lower-Bounds/actions/runs/52318817021). Totals include helper declarations. CI rebuilds the pinned Lean project and runs the audit and replay.
 
 ## Finite checks
 
@@ -27,6 +28,7 @@ The tests use exhaustive enumeration where stated and seeded examples elsewhere.
 | [Grassmann layers](checks/suffix.py) | Pivot recovery and projected rank in 200 instances including $d>k$. Exact suffix and graph-intersection counts include all 65,536 pairs in one binary example. | [Log](logs/suffix.txt) |
 | [Basis updates](checks/pivot.py) | 1,218 full coefficient comparisons and 12,636 prefix ranks with independent elimination over three fields. | [Log](logs/pivot.txt) |
 | [Four points](checks/four_points.py) | All 20 admissible parameter pairs for $3\le n\le10$, with 5,816 inputs. Both colors at degrees $d$ and $d-1$, selection size and cross-group incidences. Exhaustive for at most six groups, sampled for larger systems with every intersection size represented. | [Log](logs/four_points.txt) |
+| [Row conditioning in Lemma 6](checks/row_bias.py) | Exhaustive histograms for 1,485 nonzero frequencies and 1,996 signed comparisons over fields of orders 2, 3, 4 and 5. At $Q=2,\ell=2,m=1$ the bound $2/3$ is attained. | [Log](logs/row_bias.txt) |
 | [Signed estimates and kernels](checks/strengthened.py) | Low-order Fourier coefficients, interpolation, toy clipping examples, binary lifts, conditional laws and residual padding. Also includes earlier constructions. | [Log](logs/strengthened.txt) |
 | [Field checks](checks/revision.py) | Small-field character and rank identities and checks of earlier extensions. | [Log](logs/revision.txt) |
 | [Placement](checks/placement.py) and [averaging](checks/averaging.py) | Small affine frames, assignment and weighting identities. | [Placement](logs/placement.txt) · [Averaging](logs/averaging.txt) |
