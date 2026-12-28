@@ -39,6 +39,12 @@ jobs:
         shell: bash
       - run: python3 -B checks/families.py | diff -u logs/families.txt -
         shell: bash
+      - run: python3 -B checks/four_points.py | diff -u logs/four_points.txt -
+        shell: bash
+      - run: python3 -B checks/suffix.py | diff -u logs/suffix.txt -
+        shell: bash
+      - run: python3 -B checks/pivot.py | diff -u logs/pivot.txt -
+        shell: bash
   kernel:
     name: Lean build and kernel replay
     runs-on: ubuntu-24.04

@@ -1,0 +1,3 @@
+GF(2): 512 exhaustive coefficient checks, 4212 prefix ranks, 306 simultaneous row/column reorders
+GF(3): 81 exhaustive coefficient checks, 4212 prefix ranks, 218 simultaneous row/column reorders
+GF(5): 625 exhaustive coefficient checks, 4212 prefix ranks, 107 simultaneous row/column reorders

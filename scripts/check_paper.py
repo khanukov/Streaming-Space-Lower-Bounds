@@ -64,7 +64,8 @@ def check_bundle(folder, stem, archived=False):
         require('tex-sha256 '+sha256(tex_bytes).hexdigest() in proof, 'Regenerate PROOF.md')
         require('Revision '+rev+' ' in proof, 'Check Markdown revision')
         require(proof.startswith('# '+title+'\n'), 'Check proof title')
-        require('### Lemma 7a' in proof and '### Lemma 7b' in proof, 'Missing transfer lemmas')
+        require(re.search(r'^### Lemma [0-9]+ \(Transfer by concentration on each fiber\)$', proof, re.M),
+                'Missing transfer lemma')
         require('TODO' not in tex and 'FIXME' not in tex, 'Unresolved placeholder')
     require('AI Disclosure' in tex, 'Missing disclosure')
     pdf = (path / f'{stem}.pdf').read_bytes()

@@ -1,0 +1,11 @@
+Suffix criterion: all sets of size m <= 5 on 3m to 3m+5 points
+Retained layer lower bound: 24 parameter pairs
+GF(2): 50 projected rank and pivot recovery checks
+GF(3): 50 projected rank and pivot recovery checks
+GF(4): 50 projected rank and pivot recovery checks
+GF(5): 50 projected rank and pivot recovery checks
+Direct intersection count: 11776/65536 ordered graph pairs
+GF(2), d=2, pivots (0,): 46/256 noninjective differences
+GF(3), d=2, pivots (0,): 321/6561 noninjective differences
+GF(4), d=2, pivots (0,): 1276/65536 noninjective differences
+GF(2), d=3, pivots (0, 3): 6728/32768 noninjective differences

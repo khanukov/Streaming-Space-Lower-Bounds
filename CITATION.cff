@@ -4,7 +4,7 @@ type: software
 repository-code: "https://github.com/khanukov/Streaming-Space-Lower-Bounds"
 license: MIT
 title: "Verification material for Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes"
-version: "1.0.0-rc6"
+version: "1.0.0-rc7"
 authors:
   - family-names: "Khanukov"
     given-names: "Dmitry"
@@ -16,4 +16,4 @@ preferred-citation:
     - family-names: "Khanukov"
       given-names: "Dmitry"
   url: "https://github.com/khanukov/Streaming-Space-Lower-Bounds/blob/main/note/Streaming-AI-short.pdf"
-  notes: "Research manuscript, revision 6, 28 December 2026"
+  notes: "Research manuscript, revision 7, 28 December 2026"

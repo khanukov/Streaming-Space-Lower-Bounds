@@ -1,0 +1,21 @@
+n=3, d=1, K=4, m=1, all h=0..1, exhaustive pairs=4
+n=4, d=1, K=5, m=1, all h=0..1, exhaustive pairs=4
+n=5, d=1, K=6, m=2, all h=0..2, exhaustive pairs=16
+n=5, d=2, K=16, m=2, all h=0..2, exhaustive pairs=16
+n=6, d=1, K=7, m=2, all h=0..2, exhaustive pairs=16
+n=6, d=2, K=22, m=4, all h=0..4, exhaustive pairs=256
+n=7, d=1, K=8, m=3, all h=0..3, exhaustive pairs=64
+n=7, d=2, K=29, m=6, all h=0..6, exhaustive pairs=4096
+n=7, d=3, K=64, m=7, all h=0..7, sampled pairs=72
+n=8, d=1, K=9, m=3, all h=0..3, exhaustive pairs=64
+n=8, d=2, K=37, m=9, all h=0..9, sampled pairs=74
+n=8, d=3, K=93, m=13, all h=0..13, sampled pairs=78
+n=9, d=1, K=10, m=4, all h=0..4, exhaustive pairs=256
+n=9, d=2, K=46, m=12, all h=0..12, sampled pairs=77
+n=9, d=3, K=130, m=22, all h=0..22, sampled pairs=87
+n=9, d=4, K=256, m=24, all h=0..24, sampled pairs=89
+n=10, d=1, K=11, m=4, all h=0..4, exhaustive pairs=256
+n=10, d=2, K=56, m=16, all h=0..16, sampled pairs=81
+n=10, d=3, K=176, m=34, all h=0..34, sampled pairs=99
+n=10, d=4, K=386, m=46, all h=0..46, sampled pairs=111
+Size and both degree-d and degree-(d-1) nullity pairs checked: 5816

@@ -18,3 +18,6 @@ python3 -B checks/strengthened.py
 python3 -B checks/certificate.py
 python3 -B checks/revision.py
 python3 -B checks/families.py
+python3 -B checks/four_points.py
+python3 -B checks/suffix.py
+python3 -B checks/pivot.py
