@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "upload_type": "publication",
+    "publication_type": "preprint",
+    "title": "Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes",
+    "creators": [
+      {
+        "name": "Khanukov, Dmitry"
+      }
+    ],
+    "publication_date": "2026-12-28",
+    "version": "Revision 8",
+    "language": "eng",
+    "access_right": "open",
+    "license": "cc-by-4.0",
+    "description": "<p>A known linear code has its coordinates labeled with two colors. How much memory is needed to decide whether each color determines every codeword? We allow the algorithm to choose any distribution on permutations independently of the labels and to repeat the sampled permutation for $p$ passes. For generalized Reed-Muller codes of degree $d$ in $n$ variables and Grassmann codes on $d$-subspaces of an $n$-dimensional space over a field of order $Q$, we prove $p(S+1)=\\Omega(\\gamma^2(n/d)D\\log Q)$. Here $S$ is the space in bits, $D$ is the code dimension and $\\gamma=1-2\\varepsilon$ for worst-case error $\\varepsilon&lt;1/2$. It suffices that $n/d\\ge16\\lceil64\\ln(12/\\gamma)\\rceil$. The bound holds even when one color has exactly $D$ coordinates and the other is guaranteed to span. For fixed $d$ this gives the tight one-pass bound $\\Theta_{d,\\varepsilon}(n^{d+1}\\log Q)$ uniformly in $Q$. For binary Reed-Muller codes we also prove $p(S+1)=\\Omega_\\varepsilon((n/d)\\binom{n}{d})$ throughout $1\\le d&lt;n/2$. The proof encodes matrix rows in addresses while keeping the input distribution independent of the read order. It uses a communication bound for detecting one low-rank sum in a list of matrix pairs.</p>",
+    "keywords": [
+      "streaming algorithms",
+      "communication complexity",
+      "information sets",
+      "Grassmann codes",
+      "Reed-Muller codes",
+      "algebraic immunity",
+      "matrix rank"
+    ],
+    "related_identifiers": [
+      {
+        "identifier": "10.5281/zenodo.25722651",
+        "relation": "isSupplementedBy",
+        "resource_type": "software"
+      }
+    ]
+  }
+}
