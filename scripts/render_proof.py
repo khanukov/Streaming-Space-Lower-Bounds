@@ -132,8 +132,22 @@ if re.search(r'\\(?:ref|cite|label|lab|eqref|section|appendix|item)\b', doc):
     raise SystemExit('Unrendered LaTeX command')
 if re.search(r'\\(?:begin|end)\{(?:transferlemma|tabular|center)\}',doc):
     raise SystemExit('Unrendered table or transfer lemma')
-if doc.count(r'\tag{') != len(re.findall(r'\{equation\.\d+\}', aux)):
-    raise SystemExit('Check equation numbering')
+# Different hyperref releases use different internal destination names.
+# Match the numbered displays in source order against both the printed
+# numbers in the aux file and the Markdown tags. All displays in these
+# two environments in this manuscript have consecutive, explicit labels.
+equations = []
+for env, body in re.findall(r'\\begin\{(equation|align)\}(.*?)\\end\{\1\}', tex, re.S):
+    rows = body.split(r'\\') if env == 'align' else [body]
+    for row in rows:
+        keys = re.findall(r'\\label\{([^}]+)\}', row)
+        if len(keys) != 1 or keys[0] not in numbers:
+            raise SystemExit('Expected one resolved equation label per row')
+        equations.append(numbers[keys[0]])
+tags = re.findall(r'\\tag\{([^}]+)\}', doc)
+expected = [str(i+1) for i in range(len(equations))]
+if not equations or equations != expected or tags != expected:
+    raise SystemExit(f'Check equation numbering. TeX {equations}, Markdown {tags}')
 header = """# Streaming Space Lower Bounds for Algebraic Immunity and a Direct Sum for Matrix Rank
 
 **Dmitry Khanukov** · Revision 5 · 28 December 2026
