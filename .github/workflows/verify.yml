@@ -33,13 +33,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+      - name: Install Elan
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
         with:
           lake-package-directory: lean
           auto-config: "false"
-          build: "true"
-          use-mathlib-cache: "true"
+          build: "false"
+          use-mathlib-cache: "false"
           use-github-cache: "false"
+      - name: Load the pinned Lean toolchain
+        working-directory: lean
+        run: lean --version
+      - name: Prepare the imported Mathlib modules
+        working-directory: lean
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: "1"
+        run: |
+          lake exe cache get Mathlib.Data.Finset.Powerset Mathlib.Data.ZMod.Basic Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Tactic.Ring
+      - name: Build the local proofs
+        working-directory: lean
+        run: lake build
       - name: Inspect axiom dependencies and replay local declarations
         working-directory: lean
         run: |

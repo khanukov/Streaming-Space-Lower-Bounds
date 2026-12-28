@@ -39,7 +39,7 @@ Use Bash, Python 3.10+, Git and elan. The Lean 4.19.0 toolchain and Mathlib revi
 ```sh
 sha256sum -c SHA256SUMS
 python3 -B scripts/check_paper.py
-(cd lean && lake exe cache get)
+(cd lean && lake exe cache get Mathlib.Data.Finset.Powerset Mathlib.Data.ZMod.Basic Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Tactic.Ring)
 bash verify.sh
 ```
 
