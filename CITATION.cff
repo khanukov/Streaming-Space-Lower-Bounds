@@ -5,6 +5,7 @@ repository-code: "https://github.com/khanukov/Streaming-Space-Lower-Bounds"
 license: MIT
 title: "Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes"
 version: "1.0.0"
+doi: "10.5281/zenodo.25722651"
 date-released: 2026-12-28
 abstract: >-
   This archive contains revision 8 of the research manuscript and its
@@ -34,4 +35,4 @@ preferred-citation:
     - family-names: "Khanukov"
       given-names: "Dmitry"
   url: "https://github.com/khanukov/Streaming-Space-Lower-Bounds/blob/v1.0.0/note/Streaming-AI-short.pdf"
-  notes: "Research manuscript, revision 8, 28 December 2026"
+  notes: "Research manuscript, revision 8, 28 December 2026. Archived with the verification materials at https://doi.org/10.5281/zenodo.25722651"
