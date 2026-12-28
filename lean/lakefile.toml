@@ -1,6 +1,6 @@
 name = "LocalRank"
 version = "0.1.0"
-defaultTargets = ["LocalRank", "Consequences", "Layer", "Transfer"]
+defaultTargets = ["LocalRank", "Consequences", "Layer", "Transfer", "FieldTransfer"]
 
 [[lean_lib]]
 name = "LocalRank"
@@ -13,6 +13,9 @@ name = "Layer"
 
 [[lean_lib]]
 name = "Transfer"
+
+[[lean_lib]]
+name = "FieldTransfer"
 
 [[require]]
 name = "mathlib"

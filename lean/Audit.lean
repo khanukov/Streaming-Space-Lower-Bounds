@@ -2,6 +2,7 @@ import LocalRank
 import Consequences
 import Layer
 import Transfer
+import FieldTransfer
 #print axioms LocalRank.Slots.kernel
 #print axioms LocalRank.Slots.full_iff
 #print axioms LocalRank.concrete
@@ -30,3 +31,7 @@ import Transfer
 #print axioms LocalRank.Transfer.owners
 #print axioms LocalRank.Transfer.two_rows
 #print axioms LocalRank.Transfer.triangular_unique
+#print axioms LocalRank.FieldTransfer.signed_kernel
+#print axioms LocalRank.FieldTransfer.signed_dimension
+#print axioms LocalRank.FieldTransfer.triangular_kernel
+#print axioms LocalRank.FieldTransfer.triangular_dimension

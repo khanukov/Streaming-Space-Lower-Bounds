@@ -60,3 +60,8 @@ def main : IO Unit := do
     `LocalRank.Transfer.owners,
     `LocalRank.Transfer.two_rows,
     `LocalRank.Transfer.triangular_unique]
+  verifyModule `FieldTransfer [
+    `LocalRank.FieldTransfer.signed_kernel,
+    `LocalRank.FieldTransfer.signed_dimension,
+    `LocalRank.FieldTransfer.triangular_kernel,
+    `LocalRank.FieldTransfer.triangular_dimension]
