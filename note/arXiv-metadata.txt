@@ -14,7 +14,7 @@ Abstract
 A known linear code has its coordinates labeled with two colors. How much memory is needed to decide whether each color determines every codeword? We allow the algorithm to choose any distribution on permutations independently of the labels and to repeat the sampled permutation for $p$ passes. For generalized Reed-Muller codes of degree $d$ in $n$ variables and Grassmann codes on $d$-subspaces of an $n$-dimensional space over a field of order $Q$, we prove $p(S+1)=\Omega(\gamma^2(n/d)D\log Q)$. Here $S$ is the space in bits, $D$ is the code dimension and $\gamma=1-2\varepsilon$ for worst-case error $\varepsilon<1/2$. It suffices that $n/d\ge16\lceil64\ln(12/\gamma)\rceil$. The bound holds even when one color has exactly $D$ coordinates and the other is guaranteed to span. For fixed $d$ this gives the tight one-pass bound $\Theta_{d,\varepsilon}(n^{d+1}\log Q)$ uniformly in $Q$. For binary Reed-Muller codes we also prove $p(S+1)=\Omega_\varepsilon((n/d)\binom{n}{d})$ throughout $1\le d<n/2$. The proof encodes matrix rows in addresses while keeping the input distribution independent of the read order. It uses a communication bound for detecting one low-rank sum in a list of matrix pairs.
 
 Comments
-16 pages. Selected algebraic statements in Lean 4 and reproducibility files at https://github.com/khanukov/Streaming-Space-Lower-Bounds
+16 pages. Verification materials, including Lean 4 proofs of selected algebraic statements, are archived at https://doi.org/10.5281/zenodo.25722651
 
 Keywords
 streaming algorithms, communication complexity, information sets, Grassmann codes, Reed-Muller codes, algebraic immunity, matrix rank

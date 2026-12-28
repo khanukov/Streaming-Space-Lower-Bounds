@@ -6,7 +6,7 @@
 
 [Release v1.0.0](https://github.com/khanukov/Streaming-Space-Lower-Bounds/releases/tag/v1.0.0) · [Zenodo archive](https://zenodo.org/records/25722651) · [DOI 10.5281/zenodo.25722651](https://doi.org/10.5281/zenodo.25722651)
 
-Use the version DOI above to cite this exact archive of the manuscript and verification materials. The [concept DOI](https://doi.org/10.5281/zenodo.25722650) covers all versions.
+The [BibTeX file](note/cite-this-work.bib) has two entries. Cite `khanukov2026streaming` for the manuscript and `khanukov2026streamingArchive` for the verification archive. The DOI above identifies the v1.0.0 archive. The [concept DOI](https://doi.org/10.5281/zenodo.25722650) covers all versions of the archive.
 
 A stream assigns each coordinate of a known linear code to one of two receivers. Can each receiver recover every codeword? Even if one receiver gets exactly the dimension of the code in coordinates and the other is guaranteed to span, testing the first set can still require as much memory as keeping a basis of addresses.
 
