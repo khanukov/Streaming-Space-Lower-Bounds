@@ -21,7 +21,11 @@ def main : IO Unit := do
       audit := next
       num := num + 1
   for key in [`LocalRank.Slots.kernel, `LocalRank.Slots.full_iff, `LocalRank.concrete,
-      `LocalRank.paired_kernel, `LocalRank.Mask.monochromatic] do
+      `LocalRank.paired_kernel, `LocalRank.Mask.monochromatic,
+      `LocalRank.Coloring.coverage, `LocalRank.Coloring.weighted_bound,
+      `LocalRank.flip_involutive, `LocalRank.flip_add, `LocalRank.paired_opposite_full,
+      `LocalRank.Slots.opposite_selected, `LocalRank.concrete_opposite_kernel,
+      `LocalRank.Slots.both_full_iff] do
     unless batch.contains key do throw (IO.userError s!"missing target {key}")
   for ax in audit.axioms do
     unless [`Classical.choice, `propext, `Quot.sound].contains ax do

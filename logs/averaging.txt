@@ -1,0 +1,3 @@
+Conflict and first-good-scale checks: 68600 placements across 7 base words
+Coloring check: 65536 layouts, 1849 distinct prescriptions, 16 colorings each
+Single-scale and dyadic constants checked at 128 inverse advantages and 10 read limits

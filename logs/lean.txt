@@ -1,4 +1,5 @@
 Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+✔ [1040/1041] Built LocalRank
 Build completed successfully.
 'LocalRank.Slots.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LocalRank.Slots.full_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -6,4 +7,12 @@ Build completed successfully.
 'LocalRank.paired_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LocalRank.Mask.first_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LocalRank.Mask.monochromatic' depends on axioms: [propext, Classical.choice, Quot.sound]
-LocalRank kernel replay and axiom audit passed (37 theorem declarations, including helpers)
+'LocalRank.Coloring.coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.Coloring.weighted_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.flip_involutive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.flip_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.paired_opposite_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.Slots.opposite_selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.concrete_opposite_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalRank.Slots.both_full_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+LocalRank kernel replay and axiom audit passed (79 theorem declarations, including helpers)

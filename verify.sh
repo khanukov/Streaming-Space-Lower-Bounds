@@ -11,3 +11,4 @@ unset PYTHONOPTIMIZE
 )
 python3 -B checks/regression.py
 python3 -B checks/placement.py
+python3 -B checks/averaging.py

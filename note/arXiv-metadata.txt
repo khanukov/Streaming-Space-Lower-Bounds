@@ -1,0 +1,20 @@
+Title
+Streaming Space Lower Bounds for Algebraic Immunity
+
+Authors
+Dmitry Khanukov
+
+Primary category
+cs.CC
+
+Possible cross-list
+cs.DS
+
+Abstract
+A stream supplies a binary label for each row of a known Reed-Muller evaluation matrix. We ask whether both label classes have full column rank. For a Boolean truth table on $n$ variables, this is the test $\mathrm{AI}(f)>d$ for algebraic immunity. If $1\le d<n/2$, a randomized algorithm with $S$ bits of state, worst-case error $\varepsilon<1/2$ and $p$ passes over one input-independent order satisfies $p(S+1)=\Omega\!\left(\frac{\gamma^2}{(1+\log(1/\gamma))^2}\binom{n}{d}\right), \qquad \gamma=1-2\varepsilon$. The order may itself be random. For odd $n$ at $d=(n-1)/2$, balanced tables alone require $\Omega_\varepsilon(2^n/\sqrt n)$ bits in one pass. This holds even for detecting a rank defect of one. We encode set disjointness by local exchanges of evaluation rows. At the self-dual threshold four addresses per coordinate suffice to preserve balance and realize the exact intersection size as the nullity in both colors. We then average a communication bound over random colorings of contiguous chunks of the stream at several scales. The same proof applies to schedules with bounded read multiplicity.
+
+Comments
+10 pages. Lean 4 proofs for both color kernels and the finite coloring estimate, together with scripts, are available at https://github.com/khanukov/Streaming-Space-Lower-Bounds
+
+Keywords
+algebraic immunity, Reed-Muller codes, data streams, communication complexity
