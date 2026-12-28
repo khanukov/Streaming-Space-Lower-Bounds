@@ -3,8 +3,26 @@ message: "Please cite the accompanying manuscript and identify the version used.
 type: software
 repository-code: "https://github.com/khanukov/Streaming-Space-Lower-Bounds"
 license: MIT
-title: "Verification material for Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes"
-version: "1.0.0-rc8"
+title: "Streaming Space for Spanning Partitions of Reed-Muller and Grassmann Codes"
+version: "1.0.0"
+date-released: 2026-12-28
+abstract: >-
+  This archive contains revision 8 of the research manuscript and its
+  verification materials. The paper studies how much memory is needed to
+  determine whether both parts of a partition of the coordinates of a known
+  linear code span. For generalized Reed-Muller and Grassmann codes over
+  finite fields, it establishes a tight one-pass space bound at fixed degree
+  and error, as well as lower bounds for repeated passes over a single
+  input-independent order. The archive includes the paper, LaTeX sources,
+  Lean 4 proofs of selected algebraic statements and finite checks in Python.
+keywords:
+  - streaming algorithms
+  - communication complexity
+  - Reed-Muller codes
+  - Grassmann codes
+  - information sets
+  - matrix rank
+  - Lean 4
 authors:
   - family-names: "Khanukov"
     given-names: "Dmitry"
@@ -15,5 +33,5 @@ preferred-citation:
   authors:
     - family-names: "Khanukov"
       given-names: "Dmitry"
-  url: "https://github.com/khanukov/Streaming-Space-Lower-Bounds/blob/main/note/Streaming-AI-short.pdf"
+  url: "https://github.com/khanukov/Streaming-Space-Lower-Bounds/blob/v1.0.0/note/Streaming-AI-short.pdf"
   notes: "Research manuscript, revision 8, 28 December 2026"
