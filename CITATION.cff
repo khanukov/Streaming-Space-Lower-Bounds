@@ -27,7 +27,6 @@ keywords:
 authors:
   - family-names: "Khanukov"
     given-names: "Dmitry"
-    orcid: "https://orcid.org/0000-0002-2693-4835"
 preferred-citation:
   type: unpublished
   status: preprint
@@ -38,7 +37,6 @@ preferred-citation:
   authors:
     - family-names: "Khanukov"
       given-names: "Dmitry"
-      orcid: "https://orcid.org/0000-0002-2693-4835"
   publisher:
     name: Zenodo
   license: CC-BY-4.0
